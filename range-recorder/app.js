@@ -19,6 +19,9 @@
 
   // 支払い確認の方式:
   //   "self_report" = 自己申告制(チェックを入れたら提出可能・今はこちら)
+  //                   ※ STRIPE_PAYMENT_LINK_URL を入れると、PayPayの案内の代わりに
+  //                     「500円を支払う」ボタン(Stripeの支払いリンク)が出ます。
+  //                     未設定(PUT_YOUR_…のまま)ならPayPayの案内が出ます。
   //   "stripe"      = Stripe決済リンク + サーバー側自動確認(準備でき次第切替可能)
   var PAYMENT_MODE = "self_report";
 
@@ -100,6 +103,9 @@
     finalSubmitBtn: document.getElementById("finalSubmitBtn"),
 
     selfReportBlock: document.getElementById("selfReportBlock"),
+    stripeLinkBox: document.getElementById("stripeLinkBox"),
+    stripeLinkBtn: document.getElementById("stripeLinkBtn"),
+    paypayBox: document.getElementById("paypayBox"),
     selfReportCheckbox: document.getElementById("selfReportCheckbox"),
     selfReportSubmitBtn: document.getElementById("selfReportSubmitBtn"),
 
@@ -508,11 +514,30 @@
       el.selfReportBlock.hidden = false;
       el.selfReportCheckbox.checked = false;
       el.selfReportSubmitBtn.disabled = true;
+      // Stripeの500円リンクが設定されていればそちらを表示し、PayPayの案内は隠す
+      if (hasStripeLink()) {
+        el.stripeLinkBtn.href = STRIPE_PAYMENT_LINK_URL;
+        el.stripeLinkBox.hidden = false;
+        el.paypayBox.hidden = true;
+      } else {
+        el.stripeLinkBox.hidden = true;
+        el.paypayBox.hidden = false;
+      }
     } else {
       el.selfReportBlock.hidden = true;
       el.stripeBlock.hidden = false;
       refreshPaymentStatusUI();
     }
+  }
+
+  function hasStripeLink() {
+    return !!STRIPE_PAYMENT_LINK_URL && STRIPE_PAYMENT_LINK_URL.indexOf("PUT_YOUR_") !== 0;
+  }
+
+  if (el.stripeLinkBtn) {
+    el.stripeLinkBtn.addEventListener("click", function () {
+      if (window.gtag) gtag("event", "payment_link_click", { method: "stripe" });
+    });
   }
 
   // ---- 自己申告制(現在の方式) ----
