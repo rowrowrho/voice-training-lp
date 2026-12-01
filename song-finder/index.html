@@ -112,8 +112,6 @@
   .badge.c1{background:#E8F1FA; color:var(--navy); border-color:var(--blue);}
   .badge.c2{background:var(--amber-bg); color:#8A5A08; border-color:var(--amber);}
   .badge.c3{background:#F1ECFA; color:#5B3E8C; border-color:#8E6CC8;}
-  .badge.v{background:#fff; color:var(--data-2); border-color:var(--data);}
-  .badge.u{background:#fff; color:var(--text-dim); border-color:var(--line);}
   .song .rng{font-size:12px; color:var(--text); margin-top:6px; font-variant-numeric:tabular-nums;}
   .song .rng small{color:var(--text-dim);}
   .song .room{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
@@ -159,7 +157,7 @@
         <label class="f"><span>いちばん低い音<span class="tag req">必須</span></span><select id="ulo"></select></label>
         <label class="f"><span>いちばん高い音<span class="tag req">必須</span></span><select id="uhi"></select></label>
       </div>
-      <label class="f"><span>楽に出せる高い音<span class="tag opt">任意</span></span><select id="ucf"></select><small>「出せる」と「楽に歌える」は別ものです。サビで何度も使っても苦しくない音を入れると、「楽に歌える曲」と「高い音が限界近くの曲」を分けて出します。</small></label>
+      <label class="f"><span>換声点<span class="tag opt">任意</span></span><select id="ucf"></select><small>地声と裏声が切り替わる音です。</small></label>
       <div class="note" id="rangeNote" role="status"></div>
       <a class="tool-link" href="../pitch-mvp/">音域がわからないときは、音域診断で測る（結果はここに自動で入ります）</a>
 
@@ -187,22 +185,20 @@
       <div class="summary" id="summary"></div>
       <label class="f"><span>曲名・アーティストで絞り込む</span><input type="text" id="q" maxlength="60" autocomplete="off" placeholder="例：曲名やアーティスト名の一部"></label>
       <label class="f"><span>並び順</span><select id="sort">
-        <option value="rec">おすすめ順（楽に歌える曲・確認済みが先）</option>
+        <option value="rec">おすすめ順（換声点をまたがない曲が先）</option>
         <option value="top">最高音が高い順（音域をめいっぱい使う曲から）</option>
         <option value="room">余裕がある順（上下の余りが大きい曲から）</option>
         <option value="name">曲名順</option>
       </select></label>
       <div class="chips" role="group" aria-label="表示の絞り込み">
         <button type="button" class="chip" data-cat="all" aria-pressed="true">すべて</button>
-        <button type="button" class="chip" data-cat="easy" aria-pressed="false" id="chipEasy" hidden>楽に歌える曲だけ</button>
+        <button type="button" class="chip" data-cat="easy" aria-pressed="false" id="chipEasy" hidden>換声点をまたがない曲だけ</button>
         <button type="button" class="chip" data-cat="oct" aria-pressed="false" id="chipOct" hidden>オク下の曲だけ</button>
-        <button type="button" class="chip" id="chipVer" aria-pressed="false">確認済みの曲だけ</button>
       </div>
       <ul class="list" id="list"></ul>
       <button class="btn ghost" id="more" type="button" hidden>もっと見る</button>
       <div class="caution">
-        <b>音域だけでは、歌いやすさは決まりません。</b>同じ音域でも、高い音が続く長さ・回数、テンポ、地声と裏声の切り替えで、しんどさは大きく変わります。音域は、フェイクやコーラスを除いたメロディーの範囲です。<br>
-        「確認済み」はRHOボイトレが確認した曲、「みんなの入力」は利用者が入れた音域で、まだ確認していないものです。
+        <b>音域だけでは、歌いやすさは決まりません。</b>同じ音域でも、高い音が続く長さ・回数、テンポ、地声と裏声の切り替えで、しんどさは大きく変わります。音域は、フェイクやコーラスを除いたメロディーの範囲です。
       </div>
       <a class="tool-link" href="../key-finder/?utm_source=song_finder&utm_medium=tool" data-kf="result">歌いたい曲が決まっているときは、その曲のおすすめのキーを調べる（最適キー探し）</a>
     </section>
@@ -268,7 +264,7 @@
   function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
   function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   var LSR='sf-range-v1';
-  var OCT=false, VER_ONLY=false, CAT='all', KEY=0;
+  var OCT=false, CAT='all', KEY=0;
   var MAX_KEY=7;   // 選べるキーの範囲（±半音）。ここだけ変えれば広げられる
   (function prefill(){
     /* 自動で入れる順番
@@ -295,8 +291,9 @@
     }else{
       var kf=lsGet('kf-range-v2',null);
       if(kf&&kf.ulo!=null&&kf.uhi!=null){setVal('ulo',kf.ulo);setVal('uhi',kf.uhi);from='最適キー探しで入れた音域';}
+      if(kf&&kf.pll!=null&&val('ucf')==null)setVal('ucf',kf.pll);   // 換声点の範囲の低い方の端
     }
-    // リンク例: ?lo=C3&hi=G4&cf=E4&oct=1（hiA 形式も可）
+    // リンク例: ?lo=C3&hi=G4&cf=E4&oct=1（cf=換声点）（hiA 形式も可）
     var q=new URLSearchParams(location.search), a=parseNote(q.get('lo')), b=parseNote(q.get('hi')), c=parseNote(q.get('cf'));
     if(a!=null&&b!=null){setVal('ulo',a);setVal('uhi',b);from='';}
     if(c!=null)setVal('ucf',c);
@@ -356,21 +353,21 @@
   /* ---- 判定（キーは変えない） ----
      キー k（半音）に変えた曲の音域 [S.lo+k, S.hi+k] が、あなたの音域 [U.lo, U.hi] に入るか：
        U.lo ≦ S.lo+k かつ S.hi+k ≦ U.hi   （k=0 が原曲キー）
-     最低音・最高音の両方を見る。楽に出せる高い音 cf があれば、S.hi ≦ cf の曲を「楽に歌える」に分ける。
+     最低音・最高音の両方を見る。換声点 cf があれば、曲の最高音が換声点より下（S.hi < cf）の曲を「換声点をまたがない」に分ける。
      オク下ON：そのままでは入らない曲だけ、12半音下げて同じ判定をする。 */
   function fitAt(S,U,oct,k){
     var lo=S.lo+oct+k, hi=S.hi+oct+k;
     if(lo<U.lo||hi>U.hi)return null;
     return {oct:oct,lo:lo,hi:hi,up:U.hi-hi,down:lo-U.lo};
   }
-  /* 分類：0 楽に歌える／1 歌える（楽な音を入れていないとき）／2 歌える・高い音は限界近く／3 オク下で歌える */
+  /* 分類：0 換声点をまたがない／1 歌える（換声点を入れていないとき）／2 換声点をまたぐ／3 オク下で歌える */
   function classify(x,U,cf,k){
     var r=fitAt(x,U,0,k);
-    if(r)return {cat:cf==null?1:(r.hi<=cf?0:2),r:r};
+    if(r)return {cat:cf==null?1:(r.hi<cf?0:2),r:r};
     if(OCT){var o=fitAt(x,U,-12,k);if(o)return {cat:3,r:o};}
     return null;
   }
-  var CATNAME=['楽に歌える','歌える','歌える（高い音は限界近く）','オク下で歌える'];
+  var CATNAME=['換声点をまたがない','歌える','換声点をまたぐ','オク下で歌える'];
   function kText(k){return k===0?'原曲キー':(k>0?'+'+k:'−'+Math.abs(k));}
   function countAt(k,inp){var n=0;DB.forEach(function(x){if(classify(x,inp.U,inp.cf,k))n++;});return n;}
   function drawKeys(inp){
@@ -397,7 +394,7 @@
     $('#err').classList.remove('on');
     if(U.lo==null||U.hi==null){showErr('いちばん低い音と高い音を選んでください。');return null;}
     if(U.lo>=U.hi){showErr('低い音より高い音が上になるように選んでください。');return null;}
-    if(cf!=null&&(cf<U.lo||cf>U.hi)){showErr('楽に出せる高い音は、あなたの音域の中で選んでください。');return null;}
+    if(cf!=null&&(cf<U.lo||cf>U.hi)){showErr('換声点は、あなたの音域の中で選んでください。');return null;}
     return {U:U,cf:cf};
   }
   function compute(fromButton){
@@ -408,14 +405,14 @@
     LAST={inp:inp,rows:rows};
     var cnt=[0,0,0,0];rows.forEach(function(r){cnt[r.cat]++;});
     $('#summary').innerHTML=esc(both(inp.U.lo))+'〜'+esc(both(inp.U.hi))+' で、<b>'+kText(KEY)+'</b>で歌える曲：<b>'+(cnt[0]+cnt[1]+cnt[2])+'</b>曲<br>'
-      +'<span style="font-weight:500;font-size:12.5px;">'+(inp.cf!=null?'そのうち楽に歌える曲 '+cnt[0]+'曲／':'')+(OCT?'オク下で歌える曲 '+cnt[3]+'曲／':'')+'登録 '+DB.length+'曲から探しました</span>';
+      +'<span style="font-weight:500;font-size:12.5px;">'+(inp.cf!=null?'そのうち換声点をまたがない曲 '+cnt[0]+'曲／':'')+(OCT?'オク下で歌える曲 '+cnt[3]+'曲／':'')+'登録 '+DB.length+'曲から探しました</span>';
     $('#chipEasy').hidden=inp.cf==null; if(inp.cf==null&&CAT==='easy')setCat('all');
     $('#chipOct').hidden=!OCT;
     drawKeys(inp);
     shown=PAGE_SIZE;
     render();
     $('#result').hidden=false;
-    if(fromButton)ga('song_search',{key:KEY,result_count:cnt[0]+cnt[1]+cnt[2],easy_count:cnt[0],octave_count:cnt[3],octave_on:OCT?1:0,comfort_set:inp.cf!=null?1:0,db_count:DB.length});
+    if(fromButton)ga('song_search',{key:KEY,result_count:cnt[0]+cnt[1]+cnt[2],below_passage_count:cnt[0],octave_count:cnt[3],octave_on:OCT?1:0,passage_set:inp.cf!=null?1:0,db_count:DB.length});
     return true;
   }
   function run(){if(compute(true))$('#result').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -426,13 +423,12 @@
     if(m==='top')return function(p,q){return q.r.hi-p.r.hi||q.r.lo-p.r.lo||name(p,q);};
     if(m==='room')return function(p,q){return Math.min(q.r.up,q.r.down)-Math.min(p.r.up,p.r.down)||name(p,q);};
     if(m==='name')return name;
-    /* おすすめ順：楽に歌える → 歌える → 限界近く → オク下 → 確認済みが先 → 入力件数が多い順 */
-    return function(p,q){return p.cat-q.cat||(q.x.ok-p.x.ok)||(q.x.n-p.x.n)||name(p,q);};
+    /* おすすめ順：換声点をまたがない → 歌える → またぐ → オク下 → 入力件数が多い順（よく調べられている曲が先） */
+    return function(p,q){return p.cat-q.cat||(q.x.n-p.x.n)||name(p,q);};
   }
   function filtered(){
     var nq=norm($('#q').value);
     return LAST.rows.filter(function(r){
-      if(VER_ONLY&&!r.x.ok)return false;
       if(CAT==='easy'&&r.cat!==0)return false;
       if(CAT==='oct'&&r.cat!==3)return false;
       if(nq&&norm(r.x.s).indexOf(nq)<0&&norm(r.x.a).indexOf(nq)<0)return false;
@@ -454,7 +450,7 @@
       html+='<li><a class="song" href="'+esc(kfUrl(r))+'" data-i="'+i+'">'
         +'<div class="ttl">'+esc(x.s)+'</div><div class="art">'+esc(x.a||'（作者未入力）')+'</div>'
         +'<div class="meta"><span class="badge c'+r.cat+'">'+CATNAME[r.cat]+'</span>'
-        +(x.ok?'<span class="badge v">確認済み</span>':'<span class="badge u">みんなの入力 '+x.n+'件・未確認</span>')+'</div>'
+        +'</div>'
         +'<div class="rng">原曲の音域：'+esc(both(x.lo))+' 〜 '+esc(both(x.hi))
         +((R.oct||KEY)?'<br><small>'+(R.oct?'オク下・':'')+esc(kText(KEY))+'で歌うと：'+esc(both(R.lo))+' 〜 '+esc(both(R.hi))+'</small>':'')+'</div>'
         +'<div class="room">あなたの音域の余り：'+(R.up?'上にあと'+R.up+'半音':'上はぴったり')+'／'+(R.down?'下にあと'+R.down+'半音':'下はぴったり')+'</div>'
@@ -470,7 +466,7 @@
   $('#list').addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a.song'):null; if(!a)return;
     var r=$('#list')._list[+a.getAttribute('data-i')]; if(!r)return;
-    ga('song_click',{song_title:r.x.s,artist:r.x.a,key:KEY,octave:r.r.oct?1:0,category:r.cat,verified:r.x.ok?1:0});
+    ga('song_click',{song_title:r.x.s,artist:r.x.a,key:KEY,octave:r.r.oct?1:0,category:r.cat,n:r.x.n});
     ga('tool_click',{tool_name:'key_finder',from:'song_finder_song'});
   });
   $('#more').addEventListener('click',function(){shown+=PAGE_SIZE;render();});
@@ -487,7 +483,6 @@
   Array.prototype.forEach.call(document.querySelectorAll('.chip[data-cat]'),function(b){
     b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'));shown=PAGE_SIZE;render();});
   });
-  $('#chipVer').addEventListener('click',function(){VER_ONLY=!VER_ONLY;setPressed(this,VER_ONLY);shown=PAGE_SIZE;render();});
 
   /* ---- 導線 ---- */
   Array.prototype.forEach.call(document.querySelectorAll('a[data-kf]'),function(a){
