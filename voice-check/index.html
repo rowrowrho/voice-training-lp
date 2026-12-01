@@ -73,7 +73,7 @@
   }
   .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:10px 24px; max-width:1040px; margin:0 auto; gap:12px;}
   .brand{display:flex; align-items:center; gap:10px;}
-  .brand img{height:40px; display:block;}
+  .brand-name{font-size:17px; font-weight:900; color:var(--navy); letter-spacing:0.02em; white-space:nowrap; text-decoration:none;}
   .brand-tag{font-size:11px; font-weight:700; color:var(--data); background:var(--data-bg); padding:4px 10px; border-radius:100px; letter-spacing:0.02em; white-space:nowrap;}
   .btn-cta{
     display:inline-flex; align-items:center; gap:8px; background:var(--navy); color:#fff;
@@ -283,7 +283,7 @@
 <header class="nav">
   <div class="nav-inner">
     <div class="brand">
-      <img src="../images/logo.png" alt="RHOボイトレ">
+      <a class="brand-name" href="https://rowrowrho.github.io/voice-training-lp/">RHO ボイトレ</a>
       <span class="brand-tag">ボイス診断</span>
     </div>
     <a class="btn-cta data" href="#voice-test">
@@ -333,7 +333,7 @@
         <div class="hero-panel-row"><span class="k">換声ポイント</span><span class="v blur">診断中…</span></div>
         <div class="hero-panel-row"><span class="k">音域</span><span class="v blur">診断中…</span></div>
       </div>
-      <p class="hero-panel-foot">録音を提出すると、この項目がカルテで届きます</p>
+      <p class="hero-panel-foot">録音を送ってお支払いいただくと、この項目がカルテで届きます</p>
     </div>
   </div>
 </section>
@@ -453,16 +453,16 @@
         <div class="step-num">STEP 01</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-          <h5>入力する</h5>
-          <p>性別とメールアドレスを入力（男性はE3、女性はA3から測ります）</p>
+          <h5>歌って録音</h5>
+          <p>性別とメールを入力して、お手本の音に合わせて「ドレミファソファミレド」で録音。半音ずつ上げて、出せるところまで</p>
         </div>
       </div>
       <div class="step-item">
         <div class="step-num">STEP 02</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-          <h5>歌って録音</h5>
-          <p>お手本の音を聞いて「ドレミファソファミレド」で録音。半音ずつ上げて、出せるところまで</p>
+          <h5>録音を送信</h5>
+          <p>録音が終わったら、そのまま送信</p>
           <span class="step-tag">ここまで無料</span>
         </div>
       </div>
@@ -470,8 +470,8 @@
         <div class="step-num">STEP 03</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <h5>支払って提出</h5>
-          <p>PayPayで500円を送金して、録音を提出</p>
+          <h5>500円を支払う</h5>
+          <p>送信完了の画面に出る支払いボタンから、500円をお支払い</p>
           <span class="step-tag paid">¥500</span>
         </div>
       </div>
@@ -480,7 +480,7 @@
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3.5h6M9 9h6M9 13h6M9 17h3"/></svg>
           <h5>カルテが届く</h5>
-          <p>ρが録音を聞いてカルテを作り、メールでお届け</p>
+          <p>お支払いを確認したら、ρが録音を聞いてカルテを作り、メールでお届け</p>
         </div>
       </div>
     </div>
@@ -554,7 +554,7 @@
     <h2 class="section-title">無料と¥500の違い</h2>
     <div class="price-grid">
       <div class="price-card free">
-        <div class="price-head">録音のお試し</div>
+        <div class="price-head">録音と送信</div>
         <div class="price-body">
           <div class="amt">¥0</div>
           <div class="unit">無料</div>
@@ -562,7 +562,7 @@
             <div><span class="o">○</span>お手本の音を聞く</div>
             <div><span class="o">○</span>歌って録音する</div>
             <div><span class="o">○</span>自分の録音を聞き返す</div>
-            <div class="x">— 録音の提出</div>
+            <div><span class="o">○</span>録音を送信する</div>
             <div class="x">— ボイスカルテ</div>
           </div>
         </div>
@@ -572,10 +572,9 @@
         <div class="price-body">
           <span class="beta">β版</span>
           <div class="amt">¥500</div>
-          <div class="unit">PayPayで支払い</div>
+          <div class="unit">録音を送ったあとに支払い</div>
           <div class="list">
             <div><span class="o">○</span>無料でできること全部</div>
-            <div><span class="o">○</span>録音を提出</div>
             <div><span class="o">○</span>ρがカルテを作成</div>
             <div style="padding-left:1.3em; font-size:11.5px; color:var(--text-dim);">発声タイプ／換声ポイント／音域／今回のポイント／おすすめトレーニング</div>
             <div><span class="o">○</span>カルテ画像をメールで受け取る</div>
@@ -583,7 +582,7 @@
         </div>
       </div>
     </div>
-    <p class="price-note">※ 無料のままでは診断結果は表示されません。お支払いは、録音が終わって提出するときだけです。<br>※ 価格・内容は今後変更する可能性があります。</p>
+    <p class="price-note">※ 録音を送っただけでは、カルテはお届けしません。お支払いを確認してから、カルテをお送りします。<br>※ 価格・内容は今後変更する可能性があります。</p>
   </div>
 </section>
 
@@ -605,7 +604,7 @@
     <h2>まずは、自分の声を知るところから。</h2>
     <p>
       上手い・下手ではなく、まずは今の自分がどんな声の使い方をしているのか。<br>
-      録音は約5分。お支払いは、録音が終わって提出するときだけです。
+      録音は約5分。お支払いは、録音を送ったあとです。
     </p>
     <a class="btn-cta data" href="https://rowrowrho.github.io/voice-training-lp/range-recorder/" style="display:inline-flex;">
       <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
