@@ -247,12 +247,25 @@
 
       <!-- 自己申告制ブロック(現在の方式) -->
       <div id="selfReportBlock" hidden>
-        <p style="font-size:13px; color:var(--text-dim); margin-top:8px; line-height:1.8;">
+        <!-- Stripe 500円固定リンク(STRIPE_PAYMENT_LINK_URL を入れると表示) -->
+<div id="stripeLinkBox" hidden>
+<p style="font-size:13px; color:var(--text-dim); margin-top:8px; line-height:1.8;">
+ボイスカルテ作成のため、500円のお支払いをお願いします。<br>
+下のボタンを押すと、<strong style="color:var(--navy-2);">500円が入った支払いページ</strong>が別のタブで開きます(クレジットカードなど)。<br>
+支払いページでは、<strong style="color:var(--navy-2);">この画面で入力したメールアドレス</strong>を入れてください。
+</p>
+<a class="btn" id="stripeLinkBtn" href="#" target="_blank" rel="noopener" style="margin-top:14px; text-decoration:none;">💳 500円を支払う(別タブで開きます)</a>
+<p style="font-size:11.5px; color:var(--text-dim); margin-top:8px; text-align:center;">支払いが終わったら、このタブに戻って下のチェックを入れてください。</p>
+</div>
+<!-- PayPay(Stripeリンクが未設定のときだけ表示) -->
+<div id="paypayBox">
+<p style="font-size:13px; color:var(--text-dim); margin-top:8px; line-height:1.8;">
           ボイスカルテ作成のため、下記の方法でお支払いをお願いします。<br>
           <a href="https://qr.paypay.ne.jp/p2p01_Kv2kVtv9vaJ7cNSB" target="_blank" rel="noopener" style="color:var(--blue); font-weight:800; word-break:break-all;">PayPayで支払う(タップで開きます)</a><br>
           リンクを開いたら、金額欄に <strong style="color:var(--navy-2);">500円</strong> を入力して送金してください。<br>
           送る際のメッセージ欄に「<strong style="color:var(--navy-2);">ボイスカルテ代</strong>」と一言添えていただけると助かります(任意)。
         </p>
+</div>
 
         <label style="display:flex; align-items:center; gap:10px; margin-top:16px; padding:12px; border-radius:10px; background:var(--sky); cursor:pointer;">
           <input type="checkbox" id="selfReportCheckbox" style="width:20px; height:20px; accent-color:var(--data);">
@@ -306,6 +319,6 @@
   <footer>RHOボイトレ 音域測定ツール　<a href="https://rowrowrho.github.io/voice-training-lp/" style="color:var(--text-dim);">トップページへ戻る</a></footer>
 </div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
