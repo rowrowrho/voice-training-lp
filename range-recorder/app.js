@@ -681,7 +681,10 @@
           } catch (e) {}
           el.screenSubmitting.hidden = true;
           el.screenDone.hidden = false;
-          if (PAY_AFTER_SUBMIT) showPayAfterBox();
+          if (PAY_AFTER_SUBMIT) {
+            saveSubmittedState();
+            showPayAfterBox();
+          }
         } else {
           throw new Error((json && json.message) || "送信に失敗しました");
         }
@@ -731,6 +734,44 @@
     });
   })();
 
+  // ---- 送信済みの状態を覚えておく(完了画面でページを更新しても支払いボタンが消えないように) ----
+  var SUBMITTED_STORAGE_KEY = "rho_range_recorder_submitted";
+  var SUBMITTED_KEEP_MS = 3 * 24 * 60 * 60 * 1000; // 3日間
+
+  function saveSubmittedState() {
+    try {
+      window.localStorage.setItem(SUBMITTED_STORAGE_KEY, String(Date.now()));
+    } catch (e) {}
+  }
+
+  function readSubmittedState() {
+    try {
+      var t = Number(window.localStorage.getItem(SUBMITTED_STORAGE_KEY));
+      if (t && Date.now() - t < SUBMITTED_KEEP_MS) return t;
+      window.localStorage.removeItem(SUBMITTED_STORAGE_KEY);
+    } catch (e) {}
+    return 0;
+  }
+
+  function restoreSubmittedScreen() {
+    if (!PAY_AFTER_SUBMIT || !readSubmittedState()) return;
+    el.screenIntro.hidden = true;
+    el.screenPractice.hidden = true;
+    el.screenDone.hidden = false;
+    showPayAfterBox();
+    var again = document.getElementById("recordAgainBtn");
+    if (again) again.hidden = false;
+  }
+
+  (function () {
+    var again = document.getElementById("recordAgainBtn");
+    if (!again) return;
+    again.addEventListener("click", function () {
+      try { window.localStorage.removeItem(SUBMITTED_STORAGE_KEY); } catch (e) {}
+      window.location.reload();
+    });
+  })();
+
   // 送信ボタンの文言(流れに合わせる)
   if (PAY_AFTER_SUBMIT) {
     el.submitBtn.textContent = "録音を送信する";
@@ -738,4 +779,5 @@
 
   // 初期表示
   renderRecordingsList();
+  restoreSubmittedScreen();
 })();
