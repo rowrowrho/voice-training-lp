@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ME8HE69PX8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ME8HE69PX8');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音域から歌える曲を探す辞典 - RHOボイトレ</title>
+<meta name="description" content="自分の最低音・最高音を入れるだけ。原曲キーやキーを変えたときに歌える曲がわかります。無料・登録なし。">
+<meta property="og:title" content="音域から歌える曲を探す辞典 - RHOボイトレ">
+<meta property="og:description" content="原曲キーやキーを変えたときに歌える曲がわかる。無料・登録なし。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#173A5E; --navy-2:#0F2A46; --blue:#2E76B6; --sky:#EAF2FB; --bg:#F5F8FC; --paper:#FFFFFF;
+    --text:#2B3A4A; --text-dim:#66788C; --line:#E1E8F0; --amber:#F5B84E; --amber-bg:#FDF1DA;
+    --sans:"Zen Kaku Gothic New", sans-serif; --shadow:0 16px 40px rgba(23,58,94,0.10);
+    --data:#17A98D; --data-2:#0E7F69; --data-bg:#E7F7F3; --bad:#C2483C; --bad-bg:#FBEAE8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.8; -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; -webkit-tap-highlight-color:transparent;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:var(--sans); cursor:pointer; border:none;}
+  button,a{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 20px; width:100%; display:flex; flex-direction:column; gap:18px;}
+  header.nav{position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:12px 20px; max-width:640px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900; color:var(--navy); font-size:15px;}
+  .brand-tag{font-size:10.5px; font-weight:700; color:var(--data-2); background:var(--data-bg); padding:4px 9px; border-radius:100px; white-space:nowrap;}
+  main{flex:1; padding:28px 0 56px;}
+  .card{background:var(--paper); border-radius:22px; box-shadow:var(--shadow); border:1px solid var(--line); padding:28px 22px;}
+  .card[hidden]{display:none;}
+  .eyebrow-pill{display:inline-block; background:var(--navy); color:#fff; font-size:12px; font-weight:700; padding:6px 15px; border-radius:100px; margin-bottom:14px;}
+  h1{font-size:clamp(22px,5.5vw,28px); color:var(--navy); font-weight:900; line-height:1.5; margin-bottom:12px;}
+  h2{font-size:18px; color:var(--navy); font-weight:900; margin-bottom:6px; display:flex; align-items:center; gap:10px;}
+  h2 .num{flex:none; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff; font-size:13px; display:flex; align-items:center; justify-content:center;}
+  p{font-size:14.5px; color:var(--text-dim);}
+  .sub{font-size:13px; color:var(--text-dim); margin-bottom:6px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:420px){.grid2{grid-template-columns:1fr;}}
+  .f{display:flex; flex-direction:column; gap:5px; min-width:0; margin-top:12px;}
+  .f > span{font-size:13px; font-weight:700; color:var(--navy);}
+  .f small{font-size:11.5px; color:var(--text-dim); font-weight:500;}
+  .tag{display:inline-block; font-size:10.5px; font-weight:700; padding:1px 8px; border-radius:100px; margin-left:6px; vertical-align:middle;}
+  .tag.req{background:var(--navy); color:#fff;}
+  .tag.opt{background:var(--sky); color:var(--text-dim);}
+  input[type=text], select{width:100%; font-family:var(--sans); font-size:16px; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; min-height:48px;}
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--navy); color:#fff; font-weight:700; font-size:16px; padding:15px 24px; border-radius:12px; width:100%; margin-top:20px; min-height:52px;}
+  .btn:active{transform:scale(0.98);}
+  .btn[hidden]{display:none;}
+  .btn.ghost{background:var(--sky); color:var(--navy);}
+  .err{display:none; margin-top:12px; background:var(--bad-bg); color:var(--bad); font-weight:700; font-size:13px; padding:10px 12px; border-radius:10px;}
+  .err.on{display:block;}
+  .note{margin-top:10px; font-size:12.5px; padding:8px 12px; border-radius:10px; background:var(--data-bg); color:var(--data-2); font-weight:700; display:none;}
+  .note.on{display:block;}
+  .tool-link{display:inline-block; margin-top:12px; font-size:13px; font-weight:700; color:var(--blue); text-decoration:underline; text-underline-offset:3px;}
+  details{margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:#fff;}
+  summary{font-size:13.5px; font-weight:700; color:var(--navy); cursor:pointer; min-height:28px;}
+  details p, details li{font-size:13px; margin-top:8px;}
+  details ul{padding-left:1.2em;}
+  /* 切り替えボタン */
+  .toggles{display:flex; flex-direction:column; gap:10px; margin-top:16px;}
+  .tgl{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:left; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; min-height:52px; color:var(--text);}
+  .tgl .tt{font-size:14px; font-weight:700; color:var(--navy);}
+  .tgl .td{display:block; font-size:11.5px; color:var(--text-dim); font-weight:500; line-height:1.6;}
+  .tgl .sw{flex:none; font-size:12px; font-weight:900; padding:4px 12px; border-radius:100px; background:var(--sky); color:var(--text-dim); min-width:52px; text-align:center;}
+  .tgl[aria-pressed="true"]{border-color:var(--navy); background:var(--sky);}
+  .tgl[aria-pressed="true"] .sw{background:var(--navy); color:#fff;}
+  /* 結果 */
+  .summary{background:var(--sky); border-radius:14px; padding:14px; font-size:13.5px; color:var(--text); font-weight:700;}
+  .summary b{color:var(--navy-2); font-size:18px;}
+  .keybox{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px; margin:10px 0 12px;}
+  .kb-title{font-size:13px; font-weight:900; color:var(--navy);}
+  .kb-title span{font-size:11px; font-weight:500; color:var(--text-dim);}
+  .stepper{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px;}
+  .stepper button{width:52px; height:48px; border-radius:12px; background:var(--sky); color:var(--navy); font-size:20px; font-weight:900;}
+  .stepper button:disabled{opacity:.35;}
+  .stepper .now{min-width:130px; text-align:center; font-size:20px; font-weight:900; color:var(--navy-2);}
+  .keybar{display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:8px 2px 4px; margin-top:6px;}
+  .kbtn{flex:none; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:0; padding:6px 6px; border-radius:10px; background:var(--sky); color:var(--navy); border:1.5px solid transparent; line-height:1.4;}
+  .kbtn b{font-size:13px; font-weight:900;}
+  .kbtn span{font-size:11px; color:var(--text-dim); font-weight:700;}
+  .kbtn.zero span{color:#A9B5C2;}
+  .kbtn[aria-pressed="true"]{background:var(--navy); border-color:var(--navy);}
+  .kbtn[aria-pressed="true"] b,.kbtn[aria-pressed="true"] span{color:#fff;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .chip{font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:100px; background:#fff; border:1.5px solid var(--line); color:var(--text-dim); min-height:40px;}
+  .chip[aria-pressed="true"]{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .list{list-style:none; display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .song{display:block; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff;}
+  .song:hover{border-color:var(--blue);}
+  .song .row1{display:flex; justify-content:space-between; gap:10px; align-items:flex-start;}
+  .song .ttl{font-size:15px; font-weight:900; color:var(--navy); overflow-wrap:anywhere;}
+  .song .art{font-size:12.5px; color:var(--text-dim); overflow-wrap:anywhere;}
+  .song .key{flex:none; text-align:right;}
+  .song .key b{display:block; font-size:20px; font-weight:900; color:var(--navy-2); line-height:1.2;}
+  .song .key span{font-size:10.5px; color:var(--text-dim); font-weight:700;}
+  .song .meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center;}
+  .badge{font-size:11px; font-weight:900; padding:3px 9px; border-radius:100px; border:1.5px solid transparent;}
+  .badge.c0{background:var(--data-bg); color:var(--data-2); border-color:var(--data);}
+  .badge.c1{background:#E8F1FA; color:var(--navy); border-color:var(--blue);}
+  .badge.c2{background:var(--amber-bg); color:#8A5A08; border-color:var(--amber);}
+  .badge.c3{background:#F1ECFA; color:#5B3E8C; border-color:#8E6CC8;}
+  .badge.v{background:#fff; color:var(--data-2); border-color:var(--data);}
+  .badge.u{background:#fff; color:var(--text-dim); border-color:var(--line);}
+  .song .rng{font-size:12px; color:var(--text); margin-top:6px; font-variant-numeric:tabular-nums;}
+  .song .rng small{color:var(--text-dim);}
+  .song .room{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
+  .song .comf{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
+  .song .go{display:block; font-size:12px; font-weight:700; color:var(--blue); margin-top:6px;}
+  .empty{font-size:13.5px; color:var(--text-dim); text-align:center; padding:18px 8px;}
+  .caution{margin-top:16px; background:var(--amber-bg); border-radius:12px; padding:12px 14px; font-size:12.5px; color:#6B4A0C; line-height:1.8;}
+  .caution b{color:#5A3D08;}
+  .cta{background:var(--navy-2); color:#fff; border-radius:22px; padding:26px 22px;}
+  .cta h2{color:#fff; margin-bottom:8px;}
+  .cta p{color:#D2DEEC;}
+  .cta .btn{background:var(--amber); color:var(--navy-2); margin-top:16px;}
+  footer{padding:20px; text-align:center; font-size:11.5px; color:var(--text-dim);}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="https://rowrowrho.github.io/voice-training-lp/">RHOボイトレ <span class="brand-tag">歌える曲さがし</span></a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="card" id="hero">
+      <div class="eyebrow-pill">無料・登録なし</div>
+      <h1>自分の音域で<br>歌える曲を探す辞典</h1>
+      <p>いちばん低い音と高い音を入れると、<b>原曲キーで</b>歌える曲や、<b>キーを＋1・−2のように変えたときに</b>歌える曲を探せます。カラオケの選曲に使ってください。</p>
+      <p class="sub" style="margin-top:8px;">曲のデータは、<a class="tool-link" style="margin-top:0;" href="../key-finder/?utm_source=song_finder&utm_medium=tool" data-kf="hero">最適キー探し</a>に登録された曲を使っています。<span class="dbcount" id="dbCount"></span></p>
+      <details>
+        <summary>音名（C4・G4 など）の読み方</summary>
+        <p>C4 は、ピアノの真ん中のド（約262Hz）です。数字が1つ上がると1オクターブ上がります（C5 はその1オクターブ上のド）。カッコの中の mid2C・hiA などは、歌い手の間でよく使う呼び方です（A4 = hiA = 440Hz）。</p>
+        <p>※ヤマハ系の機材やソフトでは、真ん中のドを「C3」と書くことがあります。このページは C4 の書き方です。</p>
+      </details>
+    </section>
+
+    <section class="card" id="step1">
+      <h2><span class="num">1</span>あなたの音域</h2>
+      <p class="sub">メロディーとして出せる、いちばん低い音と高い音を選んでください。</p>
+      <div class="grid2">
+        <label class="f"><span>いちばん低い音<span class="tag req">必須</span></span><select id="ulo"></select></label>
+        <label class="f"><span>いちばん高い音<span class="tag req">必須</span></span><select id="uhi"></select></label>
+      </div>
+      <label class="f"><span>楽に出せる高い音<span class="tag opt">任意</span></span><select id="ucf"></select><small>「出せる」と「楽に歌える」は別ものです。サビで何度も使っても苦しくない音を入れると、「楽に歌える曲」と「高い音が限界近くの曲」を分けて出します。</small></label>
+      <div class="note" id="rangeNote" role="status"></div>
+      <a class="tool-link" href="../pitch-mvp/">音域がわからないときは、音域診断で測る（結果はここに自動で入ります）</a>
+
+      <div class="toggles">
+        <button type="button" class="tgl" id="tglOct" aria-pressed="false">
+          <span><span class="tt">オク下でも探す</span><span class="td">そのままでは届かない曲を、1オクターブ下（オク下）で歌える場合も出します。男性が女性の曲を歌うときなどに。</span></span>
+          <span class="sw" id="tglOctSw">OFF</span>
+        </button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" id="go" type="button">歌える曲を探す</button>
+    </section>
+
+    <section class="card" id="result" hidden aria-live="polite">
+      <h2>歌える曲</h2>
+      <div class="keybox">
+        <div class="kb-title">キーを選ぶ<span>（数字はそのキーで歌える曲の数）</span></div>
+        <div class="stepper">
+          <button type="button" id="kMinus" aria-label="キーを半音下げる">−</button>
+          <div class="now" id="kNow">原曲キー</div>
+          <button type="button" id="kPlus" aria-label="キーを半音上げる">＋</button>
+        </div>
+        <div class="keybar" id="keybar" role="group" aria-label="キーごとの曲数"></div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <label class="f"><span>曲名・アーティストで絞り込む</span><input type="text" id="q" maxlength="60" autocomplete="off" placeholder="例：曲名やアーティスト名の一部"></label>
+      <label class="f"><span>並び順</span><select id="sort">
+        <option value="rec">おすすめ順（楽に歌える曲・確認済みが先）</option>
+        <option value="top">最高音が高い順（音域をめいっぱい使う曲から）</option>
+        <option value="room">余裕がある順（上下の余りが大きい曲から）</option>
+        <option value="name">曲名順</option>
+      </select></label>
+      <div class="chips" role="group" aria-label="表示の絞り込み">
+        <button type="button" class="chip" data-cat="all" aria-pressed="true">すべて</button>
+        <button type="button" class="chip" data-cat="easy" aria-pressed="false" id="chipEasy" hidden>楽に歌える曲だけ</button>
+        <button type="button" class="chip" data-cat="oct" aria-pressed="false" id="chipOct" hidden>オク下の曲だけ</button>
+        <button type="button" class="chip" id="chipVer" aria-pressed="false">確認済みの曲だけ</button>
+      </div>
+      <ul class="list" id="list"></ul>
+      <button class="btn ghost" id="more" type="button" hidden>もっと見る</button>
+      <div class="caution">
+        <b>音域だけでは、歌いやすさは決まりません。</b>同じ音域でも、高い音が続く長さ・回数、テンポ、地声と裏声の切り替えで、しんどさは大きく変わります。音域は、フェイクやコーラスを除いたメロディーの範囲です。<br>
+        「確認済み」はRHOボイトレが確認した曲、「みんなの入力」は利用者が入れた音域で、まだ確認していないものです。
+      </div>
+      <a class="tool-link" href="../key-finder/?utm_source=song_finder&utm_medium=tool" data-kf="result">歌いたい曲が決まっているときは、その曲のおすすめのキーを調べる（最適キー探し）</a>
+    </section>
+
+    <section class="cta" id="cta">
+      <h2>歌いたい曲が、音域に収まらなかったら</h2>
+      <p>高い音が出ても、「使える音」になっていないことがあります。どこで声が切り替わるかを一緒に見て、使える範囲を広げる練習をします。相談だけでもOKです。</p>
+      <a class="btn" href="../consult/?utm_source=song_finder&utm_medium=tool" id="ctaBtn">無料相談＆体験に進む</a>
+    </section>
+
+  </div>
+</main>
+<footer>© RHOボイトレ</footer>
+
+<script>
+(function(){
+  'use strict';
+  /* 曲データ：最適キー探し（key-finder）と同じApps Script。みんなの入力＋ρくんの確認済みフラグ */
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbz2ar-Tq5a_opWYeTeUxoSjLDUvyad8MMxi5FvU5kA-oN9Zlu_sd5gvVK-FksRMfxKP/exec';
+  var PAGE_SIZE=30;
+
+  /* ---- 音名（key-finder と同じ番号：MIDIノート番号。A4 = 69 = hiA） ---- */
+  var HI_A=69;
+  var NAMES=['A','A#','B','C','C#','D','D#','E','F','F#','G','G#'];
+  var GROUPS=['lowlow','low','mid1','mid2','hi','hihi','hihihi'];
+  var PN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  var MIN_N=HI_A-36, MAX_N=HI_A+35;
+  function hiA(n){var d=n-HI_A,g=Math.floor(d/12),i=((d%12)+12)%12;return GROUPS[g+4]+NAMES[i];}
+  function sci(n){return PN[n%12]+(Math.floor(n/12)-1);}
+  function hz(n){return Math.round(440*Math.pow(2,(n-69)/12));}
+  function both(n){return sci(n)+'（'+hiA(n)+'）';}
+  /* C4 形式・hiA 形式のどちらでも読む */
+  function parseNote(str){
+    var s=String(str||'').trim(), m;
+    if((m=/^([A-G])(#?)(-?\d)$/i.exec(s))){
+      var i=PN.indexOf(m[1].toUpperCase()+m[2]); if(i<0)return null;
+      var n=(+m[3]+1)*12+i; return (n>=MIN_N&&n<=MAX_N)?n:null;
+    }
+    if((m=/^(lowlow|low|mid1|mid2|hihihi|hihi|hi)([A-G]#?)$/i.exec(s))){
+      var g=GROUPS.indexOf(m[1].toLowerCase())-4, j=NAMES.indexOf(m[2].toUpperCase());
+      if(j<0)return null; var k=HI_A+g*12+j; return (k>=MIN_N&&k<=MAX_N)?k:null;
+    }
+    return null;
+  }
+  function $(s){return document.querySelector(s);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ga(name,p){try{if(typeof gtag==='function')gtag('event',name,p||{});}catch(e){}}
+
+  var SEL={ulo:$('#ulo'),uhi:$('#uhi'),ucf:$('#ucf')};
+  Object.keys(SEL).forEach(function(k){
+    var s=SEL[k],o=document.createElement('option');o.value='';o.textContent=(k==='ucf')?'選ばない':'選んでください';s.appendChild(o);
+    var cur=null,og=null;
+    for(var n=MIN_N;n<=MAX_N;n++){
+      var oc=Math.floor(n/12)-1;
+      if(oc!==cur){cur=oc;og=document.createElement('optgroup');og.label='オクターブ'+oc;s.appendChild(og);}
+      var op=document.createElement('option');op.value=String(n);op.textContent=sci(n)+'（'+hiA(n)+'・'+hz(n)+'Hz）';og.appendChild(op);
+    }
+  });
+  function val(k){var v=SEL[k].value;return v===''?null:+v;}
+  function setVal(k,n){SEL[k].value=(n==null)?'':String(n);}
+
+  /* ---- この端末の記憶 ---- */
+  function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var LSR='sf-range-v1';
+  var OCT=false, VER_ONLY=false, CAT='all', KEY=0;
+  var MAX_KEY=7;   // 選べるキーの範囲（±半音）。ここだけ変えれば広げられる
+  (function prefill(){
+    /* 自動で入れる順番
+       1. 音域診断（音域チャレンジ／pitch-mvp）の結果 … 新しく測り直したときは、いつでもこれを入れ直す
+       2. このページで前回入れた音域（自分で選び直した値は、次に測り直すまで残す）
+       3. 最適キー探しで入れた音域 */
+    var mine=lsGet(LSR,null), from='';
+    if(mine){OCT=!!mine.oct;}
+    var p=lsGet('rhoPitchChallengeProgress_v1',null), r=p&&p.directionResultMidi, lo=null, hi=null;
+    function ok(n){return n!=null&&n!==''&&isFinite(+n)&&Math.round(+n)>=MIN_N&&Math.round(+n)<=MAX_N;}
+    if(r){lo=ok(r.LOW)?Math.round(+r.LOW):null;hi=ok(r.HIGH)?Math.round(+r.HIGH):null;}
+    if(lo!=null&&hi!=null&&lo>=hi){lo=null;hi=null;}
+    var chSig=(lo==null&&hi==null)?'':lo+'-'+hi, LSC='sf-chal-v1';
+    var useCh=chSig&&(lsGet(LSC,'')!==chSig||!mine||mine.lo==null);
+    if(useCh){
+      // 片方だけ測った場合は、測った方だけ入れる（もう片方は前回の値か空欄）
+      setVal('ulo',lo!=null?lo:(mine&&mine.lo!=null?mine.lo:null));
+      setVal('uhi',hi!=null?hi:(mine&&mine.hi!=null?mine.hi:null));
+      if(mine&&mine.cf!=null&&val('uhi')!=null&&mine.cf<=val('uhi'))setVal('ucf',mine.cf);
+      lsSet(LSC,chSig);
+      from='音域診断の結果'+(lo==null?'（高い方だけ）':hi==null?'（低い方だけ）':'');
+    }else if(mine&&mine.lo!=null){
+      setVal('ulo',mine.lo);setVal('uhi',mine.hi);setVal('ucf',mine.cf);
+    }else{
+      var kf=lsGet('kf-range-v2',null);
+      if(kf&&kf.ulo!=null&&kf.uhi!=null){setVal('ulo',kf.ulo);setVal('uhi',kf.uhi);from='最適キー探しで入れた音域';}
+    }
+    // リンク例: ?lo=C3&hi=G4&cf=E4&oct=1（hiA 形式も可）
+    var q=new URLSearchParams(location.search), a=parseNote(q.get('lo')), b=parseNote(q.get('hi')), c=parseNote(q.get('cf'));
+    if(a!=null&&b!=null){setVal('ulo',a);setVal('uhi',b);from='';}
+    if(c!=null)setVal('ucf',c);
+    if(q.get('oct')==='1')OCT=true;
+    var kq=parseInt(q.get('key'),10); if(isFinite(kq)&&Math.abs(kq)<=7)KEY=kq;
+    if(from&&(val('ulo')!=null||val('uhi')!=null)){
+      var n=$('#rangeNote');
+      n.textContent=from+'（'+(val('ulo')!=null?both(val('ulo')):'？')+'〜'+(val('uhi')!=null?both(val('uhi')):'？')+'）を入れました。違うときは選び直せます。';
+      n.classList.add('on');
+      ga('song_finder_autofill',{source:from.indexOf('音域診断')===0?'pitch_mvp':'key_finder'});
+    }
+  })();
+
+  function setPressed(el,on,swEl){el.setAttribute('aria-pressed',on?'true':'false');if(swEl)swEl.textContent=on?'ON':'OFF';}
+  setPressed($('#tglOct'),OCT,$('#tglOctSw'));
+  $('#tglOct').addEventListener('click',function(){
+    OCT=!OCT;setPressed(this,OCT,$('#tglOctSw'));
+    ga('song_finder_octave',{on:OCT?1:0});
+    if(LAST){if(!OCT&&CAT==='oct')setCat('all');compute(false);}
+  });
+
+  /* ---- 曲データ ---- */
+  function norm(s){
+    return String(s||'').normalize('NFKC').toLowerCase()
+      .replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);})
+      .replace(/[\s　・\-_!?'"“”‘’()\[\]「」『』.,、。~〜♪☆★]/g,'');
+  }
+  var DB=[], dbState='loading', waitSearch=false;
+  function loadDB(){
+    dbState='loading';
+    fetch(ENDPOINT+'?action=songs').then(function(r){return r.json();}).then(function(j){
+      if(!j||!j.songs){dbState='err';afterLoad();return;}
+      var seen={};
+      DB=[];
+      j.songs.forEach(function(x){
+        var lo=+x.lo, hi=+x.hi;
+        if(!x.s||!isFinite(lo)||!isFinite(hi)||lo>hi||lo<MIN_N||hi>MAX_N)return;   // 音域が不正なデータは出さない
+        var key=norm(x.s)+'|'+norm(x.a);
+        if(seen[key])return; seen[key]=1;
+        var c=(x.c==null||x.c==='')?null:+x.c;
+        DB.push({s:String(x.s),a:String(x.a||''),lo:Math.round(lo),hi:Math.round(hi),c:(c!=null&&isFinite(c))?Math.round(c):null,n:+x.n||0,ok:!!x.ok,key:key});
+      });
+      dbState='ok';
+      $('#dbCount').textContent='（いま'+DB.length+'曲）';
+      afterLoad();
+    }).catch(function(){dbState='err';afterLoad();});
+  }
+  function afterLoad(){
+    if(!waitSearch)return;
+    waitSearch=false;
+    $('#go').disabled=false;$('#go').textContent='歌える曲を探す';
+    if(dbState==='ok')run();
+    else showErr('曲のデータを読み込めませんでした。時間をおいて、もう一度押してください。');
+  }
+  loadDB();
+
+  /* ---- 判定（キーは変えない） ----
+     キー k（半音）に変えた曲の音域 [S.lo+k, S.hi+k] が、あなたの音域 [U.lo, U.hi] に入るか：
+       U.lo ≦ S.lo+k かつ S.hi+k ≦ U.hi   （k=0 が原曲キー）
+     最低音・最高音の両方を見る。楽に出せる高い音 cf があれば、S.hi ≦ cf の曲を「楽に歌える」に分ける。
+     オク下ON：そのままでは入らない曲だけ、12半音下げて同じ判定をする。 */
+  function fitAt(S,U,oct,k){
+    var lo=S.lo+oct+k, hi=S.hi+oct+k;
+    if(lo<U.lo||hi>U.hi)return null;
+    return {oct:oct,lo:lo,hi:hi,up:U.hi-hi,down:lo-U.lo};
+  }
+  /* 分類：0 楽に歌える／1 歌える（楽な音を入れていないとき）／2 歌える・高い音は限界近く／3 オク下で歌える */
+  function classify(x,U,cf,k){
+    var r=fitAt(x,U,0,k);
+    if(r)return {cat:cf==null?1:(r.hi<=cf?0:2),r:r};
+    if(OCT){var o=fitAt(x,U,-12,k);if(o)return {cat:3,r:o};}
+    return null;
+  }
+  var CATNAME=['楽に歌える','歌える','歌える（高い音は限界近く）','オク下で歌える'];
+  function kText(k){return k===0?'原曲キー':(k>0?'+'+k:'−'+Math.abs(k));}
+  function countAt(k,inp){var n=0;DB.forEach(function(x){if(classify(x,inp.U,inp.cf,k))n++;});return n;}
+  function drawKeys(inp){
+    var bar=$('#keybar'),h='';
+    for(var k=-MAX_KEY;k<=MAX_KEY;k++){
+      var n=countAt(k,inp);
+      h+='<button type="button" class="kbtn'+(n?'':' zero')+'" data-k="'+k+'" aria-pressed="'+(k===KEY?'true':'false')+'"><b>'+kText(k)+'</b><span>'+n+'曲</span></button>';
+    }
+    bar.innerHTML=h;
+    var on=bar.querySelector('[aria-pressed="true"]');
+    if(on)bar.scrollLeft=Math.max(0,on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2);
+    $('#kNow').textContent=kText(KEY);
+    $('#kMinus').disabled=KEY<=-MAX_KEY;$('#kPlus').disabled=KEY>=MAX_KEY;
+  }
+  function setKey(k){
+    if(k<-MAX_KEY||k>MAX_KEY||k===KEY||!LAST)return;
+    KEY=k;ga('song_key_change',{key:k});compute(false);
+  }
+
+  var LAST=null, shown=PAGE_SIZE;
+  function showErr(m){var e=$('#err');e.textContent=m;e.classList.add('on');}
+  function readInput(){
+    var U={lo:val('ulo'),hi:val('uhi')}, cf=val('ucf');
+    $('#err').classList.remove('on');
+    if(U.lo==null||U.hi==null){showErr('いちばん低い音と高い音を選んでください。');return null;}
+    if(U.lo>=U.hi){showErr('低い音より高い音が上になるように選んでください。');return null;}
+    if(cf!=null&&(cf<U.lo||cf>U.hi)){showErr('楽に出せる高い音は、あなたの音域の中で選んでください。');return null;}
+    return {U:U,cf:cf};
+  }
+  function compute(fromButton){
+    var inp=readInput(); if(!inp)return false;
+    lsSet(LSR,{lo:inp.U.lo,hi:inp.U.hi,cf:inp.cf,oct:OCT});
+    var rows=[];
+    DB.forEach(function(x){var c=classify(x,inp.U,inp.cf,KEY);if(c)rows.push({x:x,cat:c.cat,r:c.r});});
+    LAST={inp:inp,rows:rows};
+    var cnt=[0,0,0,0];rows.forEach(function(r){cnt[r.cat]++;});
+    $('#summary').innerHTML=esc(both(inp.U.lo))+'〜'+esc(both(inp.U.hi))+' で、<b>'+kText(KEY)+'</b>で歌える曲：<b>'+(cnt[0]+cnt[1]+cnt[2])+'</b>曲<br>'
+      +'<span style="font-weight:500;font-size:12.5px;">'+(inp.cf!=null?'そのうち楽に歌える曲 '+cnt[0]+'曲／':'')+(OCT?'オク下で歌える曲 '+cnt[3]+'曲／':'')+'登録 '+DB.length+'曲から探しました</span>';
+    $('#chipEasy').hidden=inp.cf==null; if(inp.cf==null&&CAT==='easy')setCat('all');
+    $('#chipOct').hidden=!OCT;
+    drawKeys(inp);
+    shown=PAGE_SIZE;
+    render();
+    $('#result').hidden=false;
+    if(fromButton)ga('song_search',{key:KEY,result_count:cnt[0]+cnt[1]+cnt[2],easy_count:cnt[0],octave_count:cnt[3],octave_on:OCT?1:0,comfort_set:inp.cf!=null?1:0,db_count:DB.length});
+    return true;
+  }
+  function run(){if(compute(true))$('#result').scrollIntoView({behavior:'smooth',block:'start'});}
+
+  function sorter(){
+    var m=$('#sort').value;
+    function name(p,q){return p.x.s<q.x.s?-1:p.x.s>q.x.s?1:0;}
+    if(m==='top')return function(p,q){return q.r.hi-p.r.hi||q.r.lo-p.r.lo||name(p,q);};
+    if(m==='room')return function(p,q){return Math.min(q.r.up,q.r.down)-Math.min(p.r.up,p.r.down)||name(p,q);};
+    if(m==='name')return name;
+    /* おすすめ順：楽に歌える → 歌える → 限界近く → オク下 → 確認済みが先 → 入力件数が多い順 */
+    return function(p,q){return p.cat-q.cat||(q.x.ok-p.x.ok)||(q.x.n-p.x.n)||name(p,q);};
+  }
+  function filtered(){
+    var nq=norm($('#q').value);
+    return LAST.rows.filter(function(r){
+      if(VER_ONLY&&!r.x.ok)return false;
+      if(CAT==='easy'&&r.cat!==0)return false;
+      if(CAT==='oct'&&r.cat!==3)return false;
+      if(nq&&norm(r.x.s).indexOf(nq)<0&&norm(r.x.a).indexOf(nq)<0)return false;
+      return true;
+    }).sort(sorter());
+  }
+  function kfUrl(r){
+    var U=LAST.inp.U, q=new URLSearchParams();
+    q.set('ulo',hiA(U.lo));q.set('uhi',hiA(U.hi));
+    q.set('song',r.x.s);if(r.x.a)q.set('artist',r.x.a);
+    q.set('slo',hiA(r.x.lo));q.set('shi',hiA(r.x.hi));if(r.x.c!=null)q.set('sch',hiA(r.x.c));
+    q.set('utm_source','song_finder');q.set('utm_medium','tool');
+    return '../key-finder/?'+q.toString();
+  }
+  function render(){
+    var list=filtered(), ul=$('#list'), html='';
+    list.slice(0,shown).forEach(function(r,i){
+      var x=r.x, R=r.r;
+      html+='<li><a class="song" href="'+esc(kfUrl(r))+'" data-i="'+i+'">'
+        +'<div class="ttl">'+esc(x.s)+'</div><div class="art">'+esc(x.a||'（作者未入力）')+'</div>'
+        +'<div class="meta"><span class="badge c'+r.cat+'">'+CATNAME[r.cat]+'</span>'
+        +(x.ok?'<span class="badge v">確認済み</span>':'<span class="badge u">みんなの入力 '+x.n+'件・未確認</span>')+'</div>'
+        +'<div class="rng">原曲の音域：'+esc(both(x.lo))+' 〜 '+esc(both(x.hi))
+        +((R.oct||KEY)?'<br><small>'+(R.oct?'オク下・':'')+esc(kText(KEY))+'で歌うと：'+esc(both(R.lo))+' 〜 '+esc(both(R.hi))+'</small>':'')+'</div>'
+        +'<div class="room">あなたの音域の余り：'+(R.up?'上にあと'+R.up+'半音':'上はぴったり')+'／'+(R.down?'下にあと'+R.down+'半音':'下はぴったり')+'</div>'
+        +'<span class="go">鍵盤で音域を見る →</span></a></li>';
+    });
+    if(!list.length){
+      html='<li class="empty">'+(LAST.rows.length?'この条件に合う曲はありません。':'登録されている曲の中に、このキーで歌える曲が見つかりませんでした。キーを変えてみてください。'+(OCT?'':'「オク下でも探す」をONにすると見つかるかもしれません。'))+'</li>';
+    }
+    ul.innerHTML=html;
+    $('#more').hidden=list.length<=shown;
+    ul._list=list;
+  }
+  $('#list').addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a.song'):null; if(!a)return;
+    var r=$('#list')._list[+a.getAttribute('data-i')]; if(!r)return;
+    ga('song_click',{song_title:r.x.s,artist:r.x.a,key:KEY,octave:r.r.oct?1:0,category:r.cat,verified:r.x.ok?1:0});
+    ga('tool_click',{tool_name:'key_finder',from:'song_finder_song'});
+  });
+  $('#more').addEventListener('click',function(){shown+=PAGE_SIZE;render();});
+  $('#sort').addEventListener('change',function(){shown=PAGE_SIZE;render();});
+  $('#kMinus').addEventListener('click',function(){setKey(KEY-1);});
+  $('#kPlus').addEventListener('click',function(){setKey(KEY+1);});
+  $('#keybar').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.kbtn'):null;if(b)setKey(+b.getAttribute('data-k'));});
+  var qt=null;
+  $('#q').addEventListener('input',function(){clearTimeout(qt);qt=setTimeout(function(){shown=PAGE_SIZE;render();},150);});
+  function setCat(c){
+    CAT=c;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-cat]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===c?'true':'false');});
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chip[data-cat]'),function(b){
+    b.addEventListener('click',function(){setCat(b.getAttribute('data-cat'));shown=PAGE_SIZE;render();});
+  });
+  $('#chipVer').addEventListener('click',function(){VER_ONLY=!VER_ONLY;setPressed(this,VER_ONLY);shown=PAGE_SIZE;render();});
+
+  /* ---- 導線 ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-kf]'),function(a){
+    a.addEventListener('click',function(){ga('tool_click',{tool_name:'key_finder',from:'song_finder_'+a.getAttribute('data-kf')});});
+  });
+  $('#ctaBtn').addEventListener('click',function(){ga('consult_cta_click',{position:'song_finder'});});
+
+  $('#go').addEventListener('click',function(){
+    if(!readInput())return;
+    if(dbState==='ok'){run();return;}
+    waitSearch=true;
+    $('#go').disabled=true;$('#go').textContent='曲のデータを読み込み中…';
+    if(dbState==='err')loadDB();
+  });
+})();
+</script>
+</body>
+</html>
