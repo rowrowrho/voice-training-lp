@@ -111,7 +111,8 @@
   .badge.c0{background:var(--data-bg); color:var(--data-2); border-color:var(--data);}
   .badge.c1{background:#E8F1FA; color:var(--navy); border-color:var(--blue);}
   .badge.c2{background:var(--amber-bg); color:#8A5A08; border-color:var(--amber);}
-  .badge.c3{background:#F1ECFA; color:#5B3E8C; border-color:#8E6CC8;}
+  .badge.c3{background:var(--bad-bg); color:var(--bad); border-color:var(--bad);}
+  .badge.c4{background:#F1ECFA; color:#5B3E8C; border-color:#8E6CC8;}
   .song .rng{font-size:12px; color:var(--text); margin-top:6px; font-variant-numeric:tabular-nums;}
   .song .rng small{color:var(--text-dim);}
   .song .room{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
@@ -172,7 +173,11 @@
         <label class="f"><span>いちばん低い音<span class="tag req">必須</span></span><select id="ulo"></select></label>
         <label class="f"><span>いちばん高い音<span class="tag req">必須</span></span><select id="uhi"></select></label>
       </div>
-      <label class="f"><span>換声点<span class="tag opt">任意</span></span><select id="ucf"></select><small>地声と裏声が切り替わる音です。</small></label>
+      <div class="f" style="margin-top:16px;"><span>換声点の範囲<span class="tag opt">任意</span></span><small>地声と裏声が切り替わるあたりの音です。1つの音なら、両方に同じ音を選んでください。</small></div>
+      <div class="grid2">
+        <label class="f" style="margin-top:4px;"><span>低い方の端</span><select id="upl"></select></label>
+        <label class="f" style="margin-top:4px;"><span>高い方の端</span><select id="uph"></select></label>
+      </div>
       <div class="note" id="rangeNote" role="status"></div>
       <a class="tool-link" href="../pitch-mvp/">音域がわからないときは、音域診断で測る（結果はここに自動で入ります）</a>
 
@@ -262,9 +267,9 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function ga(name,p){try{if(typeof gtag==='function')gtag('event',name,p||{});}catch(e){}}
 
-  var SEL={ulo:$('#ulo'),uhi:$('#uhi'),ucf:$('#ucf')};
+  var SEL={ulo:$('#ulo'),uhi:$('#uhi'),upl:$('#upl'),uph:$('#uph')};
   Object.keys(SEL).forEach(function(k){
-    var s=SEL[k],o=document.createElement('option');o.value='';o.textContent=(k==='ucf')?'選ばない':'選んでください';s.appendChild(o);
+    var s=SEL[k],o=document.createElement('option');o.value='';o.textContent=(k==='upl'||k==='uph')?'選ばない':'選んでください';s.appendChild(o);
     var cur=null,og=null;
     for(var n=MIN_N;n<=MAX_N;n++){
       var oc=Math.floor(n/12)-1;
@@ -298,20 +303,20 @@
       // 片方だけ測った場合は、測った方だけ入れる（もう片方は前回の値か空欄）
       setVal('ulo',lo!=null?lo:(mine&&mine.lo!=null?mine.lo:null));
       setVal('uhi',hi!=null?hi:(mine&&mine.hi!=null?mine.hi:null));
-      if(mine&&mine.cf!=null&&val('uhi')!=null&&mine.cf<=val('uhi'))setVal('ucf',mine.cf);
+      if(mine&&mine.pl!=null&&mine.ph!=null&&val('uhi')!=null&&mine.ph<=val('uhi')&&(val('ulo')==null||mine.pl>=val('ulo'))){setVal('upl',mine.pl);setVal('uph',mine.ph);}
       lsSet(LSC,chSig);
       from='音域診断の結果'+(lo==null?'（高い方だけ）':hi==null?'（低い方だけ）':'');
     }else if(mine&&mine.lo!=null){
-      setVal('ulo',mine.lo);setVal('uhi',mine.hi);setVal('ucf',mine.cf);
+      setVal('ulo',mine.lo);setVal('uhi',mine.hi);setVal('upl',mine.pl);setVal('uph',mine.ph);
     }else{
       var kf=lsGet('kf-range-v2',null);
       if(kf&&kf.ulo!=null&&kf.uhi!=null){setVal('ulo',kf.ulo);setVal('uhi',kf.uhi);from='最適キー探しで入れた音域';}
-      if(kf&&kf.pll!=null&&val('ucf')==null)setVal('ucf',kf.pll);   // 換声点の範囲の低い方の端
+      if(kf&&kf.pll!=null&&kf.plh!=null){setVal('upl',kf.pll);setVal('uph',kf.plh);}   // 最適キー探しで入れた換声点の範囲
     }
-    // リンク例: ?lo=C3&hi=G4&cf=E4&oct=1（cf=換声点）（hiA 形式も可）
-    var q=new URLSearchParams(location.search), a=parseNote(q.get('lo')), b=parseNote(q.get('hi')), c=parseNote(q.get('cf'));
+    // リンク例: ?lo=C3&hi=G4&pl=D4&ph=F4&oct=1（pl・ph=換声点の範囲）（hiA 形式も可）
+    var q=new URLSearchParams(location.search), a=parseNote(q.get('lo')), b=parseNote(q.get('hi')), c=parseNote(q.get('pl')), d=parseNote(q.get('ph'));
     if(a!=null&&b!=null){setVal('ulo',a);setVal('uhi',b);from='';}
-    if(c!=null)setVal('ucf',c);
+    if(c!=null&&d!=null){setVal('upl',c);setVal('uph',d);}
     if(q.get('oct')==='1')OCT=true;
     var kq=parseInt(q.get('key'),10); if(isFinite(kq)&&Math.abs(kq)<=7)KEY=kq;
     if(from&&(val('ulo')!=null||val('uhi')!=null)){
@@ -368,23 +373,24 @@
   /* ---- 判定（キーは変えない） ----
      キー k（半音）に変えた曲の音域 [S.lo+k, S.hi+k] が、あなたの音域 [U.lo, U.hi] に入るか：
        U.lo ≦ S.lo+k かつ S.hi+k ≦ U.hi   （k=0 が原曲キー）
-     最低音・最高音の両方を見る。換声点 cf があれば、曲の最高音が換声点より下（S.hi < cf）の曲を「換声点をまたがない」に分ける。
+     最低音・最高音の両方を見る。換声点の範囲 P={lo,hi} があれば、曲の最高音で分ける：
+       P.lo より下 → またがない／P.lo〜P.hi → 換声点にかかる／P.hi より上 → またぐ（裏声域まで使う）
      オク下ON：そのままでは入らない曲だけ、12半音下げて同じ判定をする。 */
   function fitAt(S,U,oct,k){
     var lo=S.lo+oct+k, hi=S.hi+oct+k;
     if(lo<U.lo||hi>U.hi)return null;
     return {oct:oct,lo:lo,hi:hi,up:U.hi-hi,down:lo-U.lo};
   }
-  /* 分類：0 換声点をまたがない／1 歌える（換声点を入れていないとき）／2 換声点をまたぐ／3 オク下で歌える */
-  function classify(x,U,cf,k){
+  /* 分類：0 換声点をまたがない／1 歌える（換声点を入れていないとき）／2 換声点にかかる／3 換声点をまたぐ／4 オク下で歌える */
+  function classify(x,U,P,k){
     var r=fitAt(x,U,0,k);
-    if(r)return {cat:cf==null?1:(r.hi<cf?0:2),r:r};
-    if(OCT){var o=fitAt(x,U,-12,k);if(o)return {cat:3,r:o};}
+    if(r)return {cat:P==null?1:(r.hi<P.lo?0:(r.hi<=P.hi?2:3)),r:r};
+    if(OCT){var o=fitAt(x,U,-12,k);if(o)return {cat:4,r:o};}
     return null;
   }
-  var CATNAME=['換声点をまたがない','歌える','換声点をまたぐ','オク下で歌える'];
+  var CATNAME=['換声点をまたがない','歌える','換声点にかかる','換声点をまたぐ','オク下で歌える'];
   function kText(k){return k===0?'原曲キー':(k>0?'+'+k:'−'+Math.abs(k));}
-  function countAt(k,inp){var n=0;DB.forEach(function(x){if(classify(x,inp.U,inp.cf,k))n++;});return n;}
+  function countAt(k,inp){var n=0;DB.forEach(function(x){if(classify(x,inp.U,inp.P,k))n++;});return n;}
   function drawKeys(inp){
     var bar=$('#keybar'),h='';
     for(var k=-MAX_KEY;k<=MAX_KEY;k++){
@@ -405,29 +411,34 @@
   var LAST=null, shown=PAGE_SIZE;
   function showErr(m){var e=$('#err');e.textContent=m;e.classList.add('on');}
   function readInput(){
-    var U={lo:val('ulo'),hi:val('uhi')}, cf=val('ucf');
+    var U={lo:val('ulo'),hi:val('uhi')}, P={lo:val('upl'),hi:val('uph')};
     $('#err').classList.remove('on');
     if(U.lo==null||U.hi==null){showErr('いちばん低い音と高い音を選んでください。');return null;}
     if(U.lo>=U.hi){showErr('低い音より高い音が上になるように選んでください。');return null;}
-    if(cf!=null&&(cf<U.lo||cf>U.hi)){showErr('換声点は、あなたの音域の中で選んでください。');return null;}
-    return {U:U,cf:cf};
+    if((P.lo==null)!==(P.hi==null)){showErr('換声点の範囲は、低い方と高い方の両方を選ぶか、両方とも選ばないでください。');return null;}
+    if(P.lo==null)P=null;
+    else{
+      if(P.lo>P.hi){showErr('換声点の範囲は、低い方より高い方が上になるように選んでください。');return null;}
+      if(P.lo<U.lo||P.hi>U.hi){showErr('換声点の範囲は、あなたの音域の中で選んでください。');return null;}
+    }
+    return {U:U,P:P};
   }
   function compute(fromButton){
     var inp=readInput(); if(!inp)return false;
-    lsSet(LSR,{lo:inp.U.lo,hi:inp.U.hi,cf:inp.cf,oct:OCT});
+    lsSet(LSR,{lo:inp.U.lo,hi:inp.U.hi,pl:inp.P?inp.P.lo:null,ph:inp.P?inp.P.hi:null,oct:OCT});
     var rows=[];
-    DB.forEach(function(x){var c=classify(x,inp.U,inp.cf,KEY);if(c)rows.push({x:x,cat:c.cat,r:c.r});});
+    DB.forEach(function(x){var c=classify(x,inp.U,inp.P,KEY);if(c)rows.push({x:x,cat:c.cat,r:c.r});});
     LAST={inp:inp,rows:rows};
-    var cnt=[0,0,0,0];rows.forEach(function(r){cnt[r.cat]++;});
-    $('#summary').innerHTML=esc(both(inp.U.lo))+'〜'+esc(both(inp.U.hi))+' で、<b>'+kText(KEY)+'</b>で歌える曲：<b>'+(cnt[0]+cnt[1]+cnt[2])+'</b>曲<br>'
-      +'<span style="font-weight:500;font-size:12.5px;">'+(inp.cf!=null?'そのうち換声点をまたがない曲 '+cnt[0]+'曲／':'')+(OCT?'オク下で歌える曲 '+cnt[3]+'曲／':'')+'登録 '+DB.length+'曲から探しました</span>';
-    $('#chipEasy').hidden=inp.cf==null; if(inp.cf==null&&CAT==='easy')setCat('all');
+    var cnt=[0,0,0,0,0];rows.forEach(function(r){cnt[r.cat]++;});
+    $('#summary').innerHTML=esc(both(inp.U.lo))+'〜'+esc(both(inp.U.hi))+' で、<b>'+kText(KEY)+'</b>で歌える曲：<b>'+(cnt[0]+cnt[1]+cnt[2]+cnt[3])+'</b>曲<br>'
+      +'<span style="font-weight:500;font-size:12.5px;">'+(inp.P?'換声点をまたがない '+cnt[0]+'曲・かかる '+cnt[2]+'曲・またぐ '+cnt[3]+'曲／':'')+(OCT?'オク下で歌える曲 '+cnt[4]+'曲／':'')+'登録 '+DB.length+'曲から探しました</span>';
+    $('#chipEasy').hidden=!inp.P; if(!inp.P&&CAT==='easy')setCat('all');
     $('#chipOct').hidden=!OCT;
     drawKeys(inp);
     shown=PAGE_SIZE;
     render();
     $('#result').hidden=false;
-    if(fromButton)ga('song_search',{key:KEY,result_count:cnt[0]+cnt[1]+cnt[2],below_passage_count:cnt[0],octave_count:cnt[3],octave_on:OCT?1:0,passage_set:inp.cf!=null?1:0,db_count:DB.length});
+    if(fromButton)ga('song_search',{key:KEY,result_count:cnt[0]+cnt[1]+cnt[2]+cnt[3],below_passage_count:cnt[0],on_passage_count:cnt[2],over_passage_count:cnt[3],octave_count:cnt[4],octave_on:OCT?1:0,passage_set:inp.P?1:0,db_count:DB.length});
     return true;
   }
   function run(){if(compute(true))$('#result').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -438,14 +449,14 @@
     if(m==='top')return function(p,q){return q.r.hi-p.r.hi||q.r.lo-p.r.lo||name(p,q);};
     if(m==='room')return function(p,q){return Math.min(q.r.up,q.r.down)-Math.min(p.r.up,p.r.down)||name(p,q);};
     if(m==='name')return name;
-    /* おすすめ順：換声点をまたがない → 歌える → またぐ → オク下 → 入力件数が多い順（よく調べられている曲が先） */
+    /* おすすめ順：換声点をまたがない → 歌える → かかる → またぐ → オク下 → 入力件数が多い順（よく調べられている曲が先） */
     return function(p,q){return p.cat-q.cat||(q.x.n-p.x.n)||name(p,q);};
   }
   function filtered(){
     var nq=norm($('#q').value);
     return LAST.rows.filter(function(r){
       if(CAT==='easy'&&r.cat!==0)return false;
-      if(CAT==='oct'&&r.cat!==3)return false;
+      if(CAT==='oct'&&r.cat!==4)return false;
       if(nq&&norm(r.x.s).indexOf(nq)<0&&norm(r.x.a).indexOf(nq)<0)return false;
       return true;
     }).sort(sorter());
@@ -477,12 +488,13 @@
   /* ---- 鍵盤でくらべる ----
      鍵の色 = あなたの音域（換声点があれば 地声域／裏声域 に分ける）。曲の音域は鍵盤の下のオレンジの帯。 */
   var OPEN={};
-  var COL={chest:{w:'#A9CCEE',b:'#4F8FC9'},head:{w:'#9FE0CF',b:'#2FAE93'},all:{w:'#BFE3DA',b:'#2FAE93'}};
+  var COL={chest:{w:'#A9CCEE',b:'#4F8FC9'},pass:{w:'#F8D48A',b:'#D9962B'},head:{w:'#9FE0CF',b:'#2FAE93'},all:{w:'#BFE3DA',b:'#2FAE93'}};
+  var SONG_FILL='#E4D7F5';
   var WHITE={0:1,2:1,4:1,5:1,7:1,9:1,11:1};
   function isWhite(n){return !!WHITE[((n%12)+12)%12];}
-  function zone(n,U,P){if(n<U.lo||n>U.hi)return null;if(P==null)return 'all';return n<P?'chest':'head';}
+  function zone(n,U,P){if(n<U.lo||n>U.hi)return null;if(P==null)return 'all';return n<P.lo?'chest':(n<=P.hi?'pass':'head');}
   function kbSVG(r,avail){
-    var U=LAST.inp.U, P=LAST.inp.cf, sLo=r.r.lo, sHi=r.r.hi;
+    var U=LAST.inp.U, P=LAST.inp.P, sLo=r.r.lo, sHi=r.r.hi;
     var minN=Math.max(MIN_N,Math.min(U.lo,sLo)-2), maxN=Math.min(MAX_N,Math.max(U.hi,sHi)+2);
     while(!isWhite(minN))minN--; while(!isWhite(maxN))maxN++;
     var whites=[];for(var n=minN;n<=maxN;n++)if(isWhite(n))whites.push(n);
@@ -499,7 +511,7 @@
     }
     // 上：あなたの音域（文字ラベルつき）
     if(P==null)o+=band(U.lo,U.hi,'あなたの音域',COL.all.w,4,24);
-    else{o+=band(U.lo,Math.min(P-1,U.hi),'地声域',COL.chest.w,4,24);o+=band(Math.max(P,U.lo),U.hi,'裏声域',COL.head.w,4,24);}
+    else{o+=band(U.lo,P.lo-1,'地声域',COL.chest.w,4,24);o+=band(P.lo,P.hi,'換声点',COL.pass.w,4,24);o+=band(P.hi+1,U.hi,'裏声域',COL.head.w,4,24);}
     // 白鍵
     whites.forEach(function(n){
       var z=zone(n,U,P), f=z?COL[z].w:'#fff';
@@ -512,25 +524,23 @@
       var z2=zone(m,U,P), f2=z2?COL[z2].b:'#2B3A4A';
       o+='<rect x="'+xL(m).toFixed(1)+'" y="'+KT+'" width="'+BW+'" height="'+BH+'" rx="2" fill="'+f2+'" stroke="#0F2A46" stroke-width="1"/>';
     }
-    // 換声点の線
-    if(P!=null&&P>=U.lo&&P<=U.hi){var px=xL(P);o+='<line x1="'+px.toFixed(1)+'" y1="'+(KT-4)+'" x2="'+px.toFixed(1)+'" y2="'+(KT+KH+4)+'" stroke="#C2483C" stroke-width="2" stroke-dasharray="4 3"/>';}
     // 下：曲の音域
     var sy=KT+KH+12, x1=xL(sLo), x2=xR(sHi);
-    o+='<rect x="'+x1.toFixed(1)+'" y="'+sy+'" width="'+(x2-x1).toFixed(1)+'" height="22" rx="6" fill="#F8D48A" stroke="#0F2A46" stroke-width="1.2"/>';
-    o+='<text x="'+((x1+x2)/2).toFixed(1)+'" y="'+(sy+15)+'" font-size="11" font-weight="900" fill="#0F2A46" text-anchor="middle" paint-order="stroke" stroke="#F8D48A" stroke-width="3">曲の音域</text>';
+    o+='<rect x="'+x1.toFixed(1)+'" y="'+sy+'" width="'+(x2-x1).toFixed(1)+'" height="22" rx="6" fill="'+SONG_FILL+'" stroke="#0F2A46" stroke-width="1.2"/>';
+    o+='<text x="'+((x1+x2)/2).toFixed(1)+'" y="'+(sy+15)+'" font-size="11" font-weight="900" fill="#0F2A46" text-anchor="middle" paint-order="stroke" stroke="'+SONG_FILL+'" stroke-width="3">曲の音域</text>';
     o+='<text x="'+x1.toFixed(1)+'" y="'+(sy+38)+'" font-size="10.5" font-weight="700" fill="#0F2A46" text-anchor="start">'+sci(sLo)+'</text>';
     o+='<text x="'+x2.toFixed(1)+'" y="'+(sy+38)+'" font-size="10.5" font-weight="700" fill="#0F2A46" text-anchor="end">'+sci(sHi)+'</text>';
     return o+'</svg>';
   }
   function panelHTML(r){
-    var U=LAST.inp.U, P=LAST.inp.cf, R=r.r, kt=(R.oct?'オク下・':'')+kText(KEY);
+    var U=LAST.inp.U, P=LAST.inp.P, R=r.r, kt=(R.oct?'オク下・':'')+kText(KEY);
     var lg='<ul class="cmp-legend">';
     if(P==null)lg+='<li><span class="sw" style="background:'+COL.all.w+'"></span>あなたの音域</li>';
-    else lg+='<li><span class="sw" style="background:'+COL.chest.w+'"></span>地声域</li><li><span class="sw" style="background:'+COL.head.w+'"></span>裏声域</li><li><span class="sw" style="background:#fff;border-color:#C2483C;border-style:dashed"></span>換声点</li>';
-    lg+='<li><span class="sw" style="background:#F8D48A"></span>曲の音域（'+esc(kt)+'）</li></ul>';
-    var tx='<div class="cmp-txt"><b>あなた</b>：'+esc(both(U.lo))+' 〜 '+esc(both(U.hi))+(P!=null?'（換声点 '+esc(both(P))+'）':'')
+    else lg+='<li><span class="sw" style="background:'+COL.chest.w+'"></span>地声域</li><li><span class="sw" style="background:'+COL.pass.w+'"></span>換声点</li><li><span class="sw" style="background:'+COL.head.w+'"></span>裏声域</li>';
+    lg+='<li><span class="sw" style="background:'+SONG_FILL+'"></span>曲の音域（'+esc(kt)+'）</li></ul>';
+    var tx='<div class="cmp-txt"><b>あなた</b>：'+esc(both(U.lo))+' 〜 '+esc(both(U.hi))+(P?'（換声点 '+esc(P.lo===P.hi?both(P.lo):both(P.lo)+'〜'+both(P.hi))+'）':'')
       +'<br><b>曲（'+esc(kt)+'）</b>：'+esc(both(R.lo))+' 〜 '+esc(both(R.hi))
-      +(P!=null?'<br>'+(R.hi<P?'曲の最高音は換声点より下です。':'曲の最高音（'+esc(both(R.hi))+'）は換声点より上です。'):'')+'</div>';
+      +(P?'<br>曲の最高音（'+esc(both(R.hi))+'）は、'+(R.hi<P.lo?'換声点より下です。':(R.hi<=P.hi?'換声点にかかります。':'換声点より上（裏声域）です。')):'')+'</div>';
     return '<div class="cmp-kb" data-kb="1"></div><div class="cmp-hint">鍵盤は横にスクロールできます</div>'+lg+tx;
   }
   function fitPanels(){
