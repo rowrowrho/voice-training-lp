@@ -144,7 +144,7 @@
       <div class="opts" role="radiogroup" aria-labelledby="lb-kind">
         <!-- value はGAS側の判定（「体験」を含むか）と合わせるため、以前と同じ文字にしている -->
         <label class="opt-card"><input type="radio" name="kind" value="無料相談＆体験（30分）" checked><span><b>無料相談＆体験（30分・0円）</b><small>相談だけ・体験だけ・両方、どれでもOK。無理に歌う必要はありません。<br>対面の場合のみ、スタジオ代など1,500円</small></span></label>
-        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small>オンライン：銀行振込（レッスン前日まで）／対面：当日スタジオでお支払い</small></span></label>
+        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small>オンライン：銀行振込（レッスン開始の1時間前まで）／対面：当日スタジオでお支払い</small></span></label>
       </div>
       <div class="err">レッスンを選んでください</div>
     </div>
@@ -170,7 +170,7 @@
       <a href="https://goo.gl/maps/xLmcDfDNG351ZUjr7" target="_blank" rel="noopener" data-track="con_studio_map">地図を見る</a>
     </div>
     <div class="notice soft" id="lessonFlow" hidden>
-      <b>通常レッスンの流れ</b>：このフォームで申し込む → 予約確定のメールが届く（日時・料金・お支払い方法） → レッスン当日
+      <b>通常レッスンの流れ</b>：このフォームで申し込む → 予約確定のメールが届く（日時・料金・お支払い方法） → レッスン当日<br><span id="bankNote" hidden>オンラインの方には、予約確定のメールで振込先をお知らせします。レッスン開始の1時間前までにお振込が確認できない場合は、キャンセル扱いになります。</span>
     </div>
   </fieldset>
 
@@ -483,6 +483,7 @@
     $('#wayOnline').hidden = way !== 'オンライン';
     $('#wayFace').hidden = way !== '対面';
     $('#lessonFlow').hidden = isTrial(kind) || !kind;
+    $('#bankNote').hidden = isTrial(kind) || way !== 'オンライン';
   }
   $$('[name="kind"],[name="way"]').forEach(function (x) {
     x.addEventListener('change', function () { update(); revalidatePick(); });
