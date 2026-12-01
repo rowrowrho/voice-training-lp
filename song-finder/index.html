@@ -116,7 +116,22 @@
   .song .rng small{color:var(--text-dim);}
   .song .room{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
   .song .comf{font-size:12px; color:var(--data-2); font-weight:700; margin-top:2px;}
-  .song .go{display:block; font-size:12px; font-weight:700; color:var(--blue); margin-top:6px;}
+  .song{padding:0; overflow:hidden;}
+  .song-head{display:block; width:100%; text-align:left; background:#fff; padding:12px 14px; color:var(--text); font-family:var(--sans); line-height:1.8;}
+  .song.open{border-color:var(--navy);}
+  .song .go{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--blue); margin-top:6px;}
+  .song .go .arw{display:inline-block; transition:transform .2s;}
+  .song.open .go .arw{transform:rotate(180deg);}
+  .song-panel{border-top:1px dashed var(--line); padding:12px 10px 14px; background:#FAFCFE;}
+  .song-panel[hidden]{display:none;}
+  .cmp-kb{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .cmp-kb svg{display:block; margin:0 auto; max-width:none;}
+  .cmp-hint{font-size:11px; color:var(--text-dim); text-align:center; display:none;}
+  .cmp-txt{font-size:12.5px; color:var(--text); margin-top:8px; line-height:1.8;}
+  .cmp-txt b{color:var(--navy); font-weight:900;}
+  .cmp-legend{list-style:none; display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px;}
+  .cmp-legend li{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text);}
+  .cmp-legend .sw{flex:none; width:22px; height:14px; border-radius:3px; border:1.5px solid #0F2A46; display:inline-block;}
   .empty{font-size:13.5px; color:var(--text-dim); text-align:center; padding:18px 8px;}
   .caution{margin-top:16px; background:var(--amber-bg); border-radius:12px; padding:12px 14px; font-size:12.5px; color:#6B4A0C; line-height:1.8;}
   .caution b{color:#5A3D08;}
@@ -435,26 +450,20 @@
       return true;
     }).sort(sorter());
   }
-  function kfUrl(r){
-    var U=LAST.inp.U, q=new URLSearchParams();
-    q.set('ulo',hiA(U.lo));q.set('uhi',hiA(U.hi));
-    q.set('song',r.x.s);if(r.x.a)q.set('artist',r.x.a);
-    q.set('slo',hiA(r.x.lo));q.set('shi',hiA(r.x.hi));if(r.x.c!=null)q.set('sch',hiA(r.x.c));
-    q.set('utm_source','song_finder');q.set('utm_medium','tool');
-    return '../key-finder/?'+q.toString();
-  }
   function render(){
     var list=filtered(), ul=$('#list'), html='';
     list.slice(0,shown).forEach(function(r,i){
       var x=r.x, R=r.r;
-      html+='<li><a class="song" href="'+esc(kfUrl(r))+'" data-i="'+i+'">'
+      var op=!!OPEN[x.key];
+      html+='<li class="song'+(op?' open':'')+'" data-i="'+i+'"><button type="button" class="song-head" aria-expanded="'+(op?'true':'false')+'" aria-controls="sp'+i+'">'
         +'<div class="ttl">'+esc(x.s)+'</div><div class="art">'+esc(x.a||'（作者未入力）')+'</div>'
         +'<div class="meta"><span class="badge c'+r.cat+'">'+CATNAME[r.cat]+'</span>'
         +'</div>'
         +'<div class="rng">原曲の音域：'+esc(both(x.lo))+' 〜 '+esc(both(x.hi))
         +((R.oct||KEY)?'<br><small>'+(R.oct?'オク下・':'')+esc(kText(KEY))+'で歌うと：'+esc(both(R.lo))+' 〜 '+esc(both(R.hi))+'</small>':'')+'</div>'
         +'<div class="room">あなたの音域の余り：'+(R.up?'上にあと'+R.up+'半音':'上はぴったり')+'／'+(R.down?'下にあと'+R.down+'半音':'下はぴったり')+'</div>'
-        +'<span class="go">鍵盤で音域を見る →</span></a></li>';
+        +'<span class="go"><span class="arw">▼</span>'+(op?'鍵盤をとじる':'鍵盤で自分の音域とくらべる')+'</span></button>'
+        +'<div class="song-panel" id="sp'+i+'"'+(op?'':' hidden')+'>'+(op?panelHTML(r):'')+'</div></li>';
     });
     if(!list.length){
       html='<li class="empty">'+(LAST.rows.length?'この条件に合う曲はありません。':'登録されている曲の中に、このキーで歌える曲が見つかりませんでした。キーを変えてみてください。'+(OCT?'':'「オク下でも探す」をONにすると見つかるかもしれません。'))+'</li>';
@@ -462,13 +471,89 @@
     ul.innerHTML=html;
     $('#more').hidden=list.length<=shown;
     ul._list=list;
+    fitPanels();
+  }
+
+  /* ---- 鍵盤でくらべる ----
+     鍵の色 = あなたの音域（換声点があれば 地声域／裏声域 に分ける）。曲の音域は鍵盤の下のオレンジの帯。 */
+  var OPEN={};
+  var COL={chest:{w:'#A9CCEE',b:'#4F8FC9'},head:{w:'#9FE0CF',b:'#2FAE93'},all:{w:'#BFE3DA',b:'#2FAE93'}};
+  var WHITE={0:1,2:1,4:1,5:1,7:1,9:1,11:1};
+  function isWhite(n){return !!WHITE[((n%12)+12)%12];}
+  function zone(n,U,P){if(n<U.lo||n>U.hi)return null;if(P==null)return 'all';return n<P?'chest':'head';}
+  function kbSVG(r,avail){
+    var U=LAST.inp.U, P=LAST.inp.cf, sLo=r.r.lo, sHi=r.r.hi;
+    var minN=Math.max(MIN_N,Math.min(U.lo,sLo)-2), maxN=Math.min(MAX_N,Math.max(U.hi,sHi)+2);
+    while(!isWhite(minN))minN--; while(!isWhite(maxN))maxN++;
+    var whites=[];for(var n=minN;n<=maxN;n++)if(isWhite(n))whites.push(n);
+    var PAD=8, kw=Math.max(14,Math.min(26,Math.floor((avail-PAD*2)/whites.length))), BW=Math.round(kw*0.62);
+    var W=whites.length*kw+PAD*2, widx={};whites.forEach(function(w,i){widx[w]=i;});
+    function xL(n){return isWhite(n)?PAD+widx[n]*kw:PAD+(widx[n-1]+1)*kw-BW/2;}
+    function xR(n){return xL(n)+(isWhite(n)?kw:BW);}
+    var KT=34,KH=92,BH=56, o='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="196" viewBox="0 0 '+W+' 196" role="img" aria-label="鍵盤の上に、あなたの音域と曲の音域を表示した図">';
+    function band(lo,hi,name,fill,y,h){
+      if(lo>hi)return '';
+      var x1=xL(lo),x2=xR(hi);
+      return '<rect x="'+x1.toFixed(1)+'" y="'+y+'" width="'+(x2-x1).toFixed(1)+'" height="'+h+'" rx="6" fill="'+fill+'" stroke="#0F2A46" stroke-width="1.2"/>'
+        +'<text x="'+((x1+x2)/2).toFixed(1)+'" y="'+(y+h/2+4)+'" font-size="11" font-weight="900" fill="#0F2A46" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">'+name+'</text>';
+    }
+    // 上：あなたの音域（文字ラベルつき）
+    if(P==null)o+=band(U.lo,U.hi,'あなたの音域',COL.all.w,4,24);
+    else{o+=band(U.lo,Math.min(P-1,U.hi),'地声域',COL.chest.w,4,24);o+=band(Math.max(P,U.lo),U.hi,'裏声域',COL.head.w,4,24);}
+    // 白鍵
+    whites.forEach(function(n){
+      var z=zone(n,U,P), f=z?COL[z].w:'#fff';
+      o+='<rect x="'+xL(n).toFixed(1)+'" y="'+KT+'" width="'+kw+'" height="'+KH+'" fill="'+f+'" stroke="#0F2A46" stroke-width="1"/>';
+      if(n%12===0)o+='<text x="'+(xL(n)+kw/2).toFixed(1)+'" y="'+(KT+KH-6)+'" font-size="'+(kw<18?8:9)+'" font-weight="700" fill="#0F2A46" text-anchor="middle">'+sci(n)+'</text>';
+    });
+    // 黒鍵
+    for(var m=minN;m<=maxN;m++){
+      if(isWhite(m))continue;
+      var z2=zone(m,U,P), f2=z2?COL[z2].b:'#2B3A4A';
+      o+='<rect x="'+xL(m).toFixed(1)+'" y="'+KT+'" width="'+BW+'" height="'+BH+'" rx="2" fill="'+f2+'" stroke="#0F2A46" stroke-width="1"/>';
+    }
+    // 換声点の線
+    if(P!=null&&P>=U.lo&&P<=U.hi){var px=xL(P);o+='<line x1="'+px.toFixed(1)+'" y1="'+(KT-4)+'" x2="'+px.toFixed(1)+'" y2="'+(KT+KH+4)+'" stroke="#C2483C" stroke-width="2" stroke-dasharray="4 3"/>';}
+    // 下：曲の音域
+    var sy=KT+KH+12, x1=xL(sLo), x2=xR(sHi);
+    o+='<rect x="'+x1.toFixed(1)+'" y="'+sy+'" width="'+(x2-x1).toFixed(1)+'" height="22" rx="6" fill="#F8D48A" stroke="#0F2A46" stroke-width="1.2"/>';
+    o+='<text x="'+((x1+x2)/2).toFixed(1)+'" y="'+(sy+15)+'" font-size="11" font-weight="900" fill="#0F2A46" text-anchor="middle" paint-order="stroke" stroke="#F8D48A" stroke-width="3">曲の音域</text>';
+    o+='<text x="'+x1.toFixed(1)+'" y="'+(sy+38)+'" font-size="10.5" font-weight="700" fill="#0F2A46" text-anchor="start">'+sci(sLo)+'</text>';
+    o+='<text x="'+x2.toFixed(1)+'" y="'+(sy+38)+'" font-size="10.5" font-weight="700" fill="#0F2A46" text-anchor="end">'+sci(sHi)+'</text>';
+    return o+'</svg>';
+  }
+  function panelHTML(r){
+    var U=LAST.inp.U, P=LAST.inp.cf, R=r.r, kt=(R.oct?'オク下・':'')+kText(KEY);
+    var lg='<ul class="cmp-legend">';
+    if(P==null)lg+='<li><span class="sw" style="background:'+COL.all.w+'"></span>あなたの音域</li>';
+    else lg+='<li><span class="sw" style="background:'+COL.chest.w+'"></span>地声域</li><li><span class="sw" style="background:'+COL.head.w+'"></span>裏声域</li><li><span class="sw" style="background:#fff;border-color:#C2483C;border-style:dashed"></span>換声点</li>';
+    lg+='<li><span class="sw" style="background:#F8D48A"></span>曲の音域（'+esc(kt)+'）</li></ul>';
+    var tx='<div class="cmp-txt"><b>あなた</b>：'+esc(both(U.lo))+' 〜 '+esc(both(U.hi))+(P!=null?'（換声点 '+esc(both(P))+'）':'')
+      +'<br><b>曲（'+esc(kt)+'）</b>：'+esc(both(R.lo))+' 〜 '+esc(both(R.hi))
+      +(P!=null?'<br>'+(R.hi<P?'曲の最高音は換声点より下です。':'曲の最高音（'+esc(both(R.hi))+'）は換声点より上です。'):'')+'</div>';
+    return '<div class="cmp-kb" data-kb="1"></div><div class="cmp-hint">鍵盤は横にスクロールできます</div>'+lg+tx;
+  }
+  function fitPanels(){
+    var ul=$('#list');
+    Array.prototype.forEach.call(ul.querySelectorAll('.song.open .cmp-kb'),function(box){
+      var li=box.closest('.song'), r=ul._list[+li.getAttribute('data-i')]; if(!r)return;
+      var avail=box.clientWidth||300;
+      box.innerHTML=kbSVG(r,avail);
+      var svg=box.firstChild, over=svg&&svg.getAttribute('width')>avail+2;
+      box.nextSibling.style.display=over?'block':'none';
+    });
   }
   $('#list').addEventListener('click',function(e){
-    var a=e.target.closest?e.target.closest('a.song'):null; if(!a)return;
-    var r=$('#list')._list[+a.getAttribute('data-i')]; if(!r)return;
-    ga('song_click',{song_title:r.x.s,artist:r.x.a,key:KEY,octave:r.r.oct?1:0,category:r.cat,n:r.x.n});
-    ga('tool_click',{tool_name:'key_finder',from:'song_finder_song'});
+    var btn=e.target.closest?e.target.closest('.song-head'):null; if(!btn)return;
+    var li=btn.parentNode, r=$('#list')._list[+li.getAttribute('data-i')]; if(!r)return;
+    var panel=li.querySelector('.song-panel'), open=!li.classList.contains('open');
+    li.classList.toggle('open',open);btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.go').lastChild.textContent=open?'鍵盤をとじる':'鍵盤で自分の音域とくらべる';
+    if(open){OPEN[r.x.key]=1;panel.innerHTML=panelHTML(r);panel.hidden=false;fitPanels();
+      ga('song_click',{song_title:r.x.s,artist:r.x.a,key:KEY,octave:r.r.oct?1:0,category:r.cat,n:r.x.n});}
+    else{delete OPEN[r.x.key];panel.hidden=true;panel.innerHTML='';}
   });
+  var rzT=null; window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){if(LAST)fitPanels();},200);});
   $('#more').addEventListener('click',function(){shown+=PAGE_SIZE;render();});
   $('#sort').addEventListener('change',function(){shown=PAGE_SIZE;render();});
   $('#kMinus').addEventListener('click',function(){setKey(KEY-1);});
