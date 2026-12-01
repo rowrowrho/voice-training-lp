@@ -30,7 +30,10 @@
   //   false = 元の流れ(録音 → 支払い画面 → 提出)に戻す
   var PAY_AFTER_SUBMIT = true;
 
-  // PayPayで支払ってもらう場合のリンク(Stripeリンクが未設定のときに使う)
+  // 送信完了画面の「お支払いページへ」ボタンの行き先(決済は録音ページとは別のページ)
+  var PAYMENT_PAGE_URL = "https://rowrowrho.github.io/voice-training-lp/carte-payment/";
+
+  // PayPayで支払ってもらう場合のリンク(今は使っていない・念のため残す)
   var PAYPAY_LINK_URL = "https://qr.paypay.ne.jp/p2p01_Kv2kVtv9vaJ7cNSB";
 
   // Stripeの支払いリンク(¥500)。デプロイ後、Payment LinkのURLに置き換えてください。
@@ -713,16 +716,11 @@
     var sub = document.getElementById("doneSub");
     if (!box || !btn) return;
     if (title) title.textContent = "録音を送信しました";
-    if (sub) sub.textContent = "ありがとうございました！ボイスカルテを作るには、下のボタンから500円のお支払いをお願いします。";
-    if (hasStripeLink()) {
-      btn.href = STRIPE_PAYMENT_LINK_URL;
-      btn.textContent = "💳 500円を支払う";
-      if (hint) hint.innerHTML = "支払いページでは、<strong>録音のときに入力したメールアドレス</strong>を入れてください。";
-    } else {
-      btn.href = PAYPAY_LINK_URL;
-      btn.textContent = "PayPayで500円を支払う";
-      if (hint) hint.innerHTML = "金額欄に<strong>500円</strong>を入力して送金してください。メッセージ欄に「ボイスカルテ代」と入れていただけると助かります(任意)。";
-    }
+    if (sub) sub.textContent = "ありがとうございました！ボイスカルテを作るには、お支払いページから500円のお支払いをお願いします。";
+    btn.href = PAYMENT_PAGE_URL;
+    btn.removeAttribute("target");
+    btn.textContent = "お支払いページへ進む →";
+    if (hint) hint.innerHTML = "お支払いは別のページで行います。支払いページでは<strong>録音のときに入力したメールアドレス</strong>を入れてください。";
     box.hidden = false;
   }
 
@@ -730,7 +728,7 @@
     var btn = document.getElementById("payAfterBtn");
     if (!btn) return;
     btn.addEventListener("click", function () {
-      if (window.gtag) gtag("event", "payment_link_click", { method: hasStripeLink() ? "stripe" : "paypay", place: "done" });
+      if (window.gtag) gtag("event", "payment_page_click", { place: "recorder_done" });
     });
   })();
 
