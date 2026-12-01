@@ -25,6 +25,14 @@
   //   "stripe"      = Stripe決済リンク + サーバー側自動確認(準備でき次第切替可能)
   var PAYMENT_MODE = "self_report";
 
+  // 録音の送信と支払いを分けるか:
+  //   true  = 録音を先に送信 → 送信完了画面に「500円を支払う」リンクを出す(今はこちら)
+  //   false = 元の流れ(録音 → 支払い画面 → 提出)に戻す
+  var PAY_AFTER_SUBMIT = true;
+
+  // PayPayで支払ってもらう場合のリンク(Stripeリンクが未設定のときに使う)
+  var PAYPAY_LINK_URL = "https://qr.paypay.ne.jp/p2p01_Kv2kVtv9vaJ7cNSB";
+
   // Stripeの支払いリンク(¥500)。デプロイ後、Payment LinkのURLに置き換えてください。
   // 「支払い後のリダイレクト先」は payment-complete.html?session_id={CHECKOUT_SESSION_ID}
   // に設定しておく必要があります(設定ガイド参照)。
@@ -497,6 +505,12 @@
   el.submitBtn.addEventListener("click", function () {
     if (recordings.length === 0) return;
     clearError();
+    if (PAY_AFTER_SUBMIT) {
+      // 支払い画面を通さず、そのまま録音を送信する
+      el.screenPractice.hidden = true;
+      performFinalSubmit(generateSelfReportId(), "self_report");
+      return;
+    }
     el.screenPractice.hidden = true;
     el.screenPayment.hidden = false;
     initPaymentScreen();
@@ -667,19 +681,59 @@
           } catch (e) {}
           el.screenSubmitting.hidden = true;
           el.screenDone.hidden = false;
+          if (PAY_AFTER_SUBMIT) showPayAfterBox();
         } else {
           throw new Error((json && json.message) || "送信に失敗しました");
         }
       })
       .catch(function (err) {
         el.screenSubmitting.hidden = true;
-        el.screenPayment.hidden = false;
+        if (PAY_AFTER_SUBMIT) {
+          el.screenPractice.hidden = false;
+        } else {
+          el.screenPayment.hidden = false;
+        }
         showError(
           "送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。(" +
             err.message +
             ")"
         );
       });
+  }
+
+  // ---- 送信完了画面の「500円を支払う」(録音の送信と支払いを分ける流れ) ----
+  function showPayAfterBox() {
+    var box = document.getElementById("payAfterBox");
+    var btn = document.getElementById("payAfterBtn");
+    var hint = document.getElementById("payAfterHint");
+    var title = document.getElementById("doneTitle");
+    var sub = document.getElementById("doneSub");
+    if (!box || !btn) return;
+    if (title) title.textContent = "録音を送信しました";
+    if (sub) sub.textContent = "ありがとうございました！ボイスカルテを作るには、下のボタンから500円のお支払いをお願いします。";
+    if (hasStripeLink()) {
+      btn.href = STRIPE_PAYMENT_LINK_URL;
+      btn.textContent = "💳 500円を支払う";
+      if (hint) hint.innerHTML = "支払いページでは、<strong>録音のときに入力したメールアドレス</strong>を入れてください。";
+    } else {
+      btn.href = PAYPAY_LINK_URL;
+      btn.textContent = "PayPayで500円を支払う";
+      if (hint) hint.innerHTML = "金額欄に<strong>500円</strong>を入力して送金してください。メッセージ欄に「ボイスカルテ代」と入れていただけると助かります(任意)。";
+    }
+    box.hidden = false;
+  }
+
+  (function () {
+    var btn = document.getElementById("payAfterBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (window.gtag) gtag("event", "payment_link_click", { method: hasStripeLink() ? "stripe" : "paypay", place: "done" });
+    });
+  })();
+
+  // 送信ボタンの文言(流れに合わせる)
+  if (PAY_AFTER_SUBMIT) {
+    el.submitBtn.textContent = "録音を送信する";
   }
 
   // 初期表示
