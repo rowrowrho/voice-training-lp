@@ -11,10 +11,10 @@
   gtag('config', 'G-ME8HE69PX8');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ボイス診断｜自分の声の使い方を知る無料テスト - RHOボイトレ</title>
-<meta name="description" content="専用の発声ガイドに合わせて録音するだけ。あなたの「声の使い方」を分析するボイス診断。カラオケ採点とは違う、声そのものの分析です。無料の発声テストは約5分。">
-<meta property="og:title" content="ボイス診断｜自分の声の使い方を知る無料テスト - RHOボイトレ">
-<meta property="og:description" content="専用の発声ガイドに合わせて録音するだけ。あなたの「声の使い方」を分析します。無料の発声テストは約5分。">
+<title>ボイス診断｜あなたの声をまとめる「ボイスカルテ」（¥500） - RHOボイトレ</title>
+<meta name="description" content="お手本に合わせて歌った録音を、講師ρが聞いて「ボイスカルテ」にまとめ、メールでお届けします。音域・換声ポイント・発声タイプ・おすすめ練習がわかります。録音は約5分、カルテは¥500。">
+<meta property="og:title" content="ボイス診断｜あなたの声をまとめる「ボイスカルテ」（¥500） - RHOボイトレ">
+<meta property="og:description" content="お手本に合わせて歌った録音を、講師ρがボイスカルテにまとめてメールでお届けします。録音は約5分、カルテは¥500。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://rowrowrho.github.io/voice-training-lp/images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,6 +223,17 @@
   .price-body .unit{font-size:12px; color:var(--text-dim); margin-top:4px;}
   .price-body .list{text-align:left; margin:20px auto 0; font-size:12.5px; color:var(--text); max-width:200px;}
   .price-body .list div{padding:5px 0;}
+  .step-tag{display:inline-block; margin-top:8px; font-size:10.5px; font-weight:800; padding:2px 9px; border-radius:100px; background:#fff; color:var(--data-2); border:1px solid rgba(23,169,141,0.35);}
+  .step-tag.paid{background:var(--amber,#F5B84E); color:var(--navy-2); border-color:transparent;}
+  .what-box{max-width:640px; margin:28px auto 0; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:22px 22px; font-size:14.5px; line-height:1.95; color:var(--text);}
+  .what-box strong{color:var(--navy);}
+  .what-points{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:640px; margin:14px auto 0;}
+  .what-point{background:var(--data-bg); border-radius:12px; padding:12px 10px; text-align:center;}
+  .what-point b{display:block; font-size:12px; color:var(--data-2); letter-spacing:0.04em;}
+  .what-point span{font-size:13px; font-weight:900; color:var(--navy);}
+  @media (max-width:520px){ .what-points{grid-template-columns:1fr;} .what-box{padding:18px 16px; font-size:14px;} }
+  .price-body .list .x{color:#A6B4C3;}
+  .price-body .list .o{color:var(--data-2); font-weight:900; margin-right:4px;}
   .price-note{text-align:center; font-size:12px; color:var(--text-dim); margin-top:18px;}
   @media (max-width:560px){ .price-grid{grid-template-columns:1fr;} }
 
@@ -277,7 +288,7 @@
     </div>
     <a class="btn-cta data" href="#voice-test">
       <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-      無料で試す
+      カルテを作る
     </a>
   </div>
 </header>
@@ -293,17 +304,18 @@
         <li>自分にはどんな発声のクセがある？</li>
       </ul>
       <p class="hero-sub">
-        専用の発声ガイドに合わせて声を録音するだけ。<br>
-        あなたの「声の使い方」を分析します。
+        お手本に合わせて歌って録音するだけ。<br>
+        講師のρが録音を聞いて、あなたの声を<br>
+        「<strong style="color:var(--navy);">ボイスカルテ</strong>」にまとめてお届けします。
       </p>
       <div class="hero-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        発声テストは無料・約5分
+        録音は約5分・カルテは¥500
       </div>
       <div class="hero-ctas">
         <a class="btn-cta data" href="#voice-test">
           <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-          発声テストをやってみる
+          ボイスカルテを作ってみる
         </a>
       </div>
     </div>
@@ -321,7 +333,7 @@
         <div class="hero-panel-row"><span class="k">換声ポイント</span><span class="v blur">診断中…</span></div>
         <div class="hero-panel-row"><span class="k">音域</span><span class="v blur">診断中…</span></div>
       </div>
-      <p class="hero-panel-foot">あなたの声を録音すると、この項目が明らかになります</p>
+      <p class="hero-panel-foot">録音を提出すると、この項目がカルテで届きます</p>
     </div>
   </div>
 </section>
@@ -337,6 +349,22 @@
       <div class="doubt-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h6M9 6c2 0 2 4 4 4s2-4 4-4 2 4 4 4"/></svg>裏声になると急に弱くなるのはなぜ？</div>
       <div class="doubt-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>自分の発声にはどんなクセがある？</div>
       <div class="doubt-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3.5h6M9 9h6M9 13h6"/></svg>今の自分にはどんな練習が必要？</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ボイスカルテとは？ ============ -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="section-title">ボイスカルテとは？</h2>
+    <p class="what-box">
+      あなたが歌った録音をもとに、<strong>今の声の特徴と、次にやるとよい練習</strong>を1枚にまとめたカードです。<br>
+      機械が自動で点数をつけるのではなく、<strong>講師のρが録音を聞いて作成</strong>し、メールでお届けします。
+    </p>
+    <div class="what-points">
+      <div class="what-point"><b>やること</b><span>お手本に合わせて歌う</span></div>
+      <div class="what-point"><b>かかる時間</b><span>録音は約5分</span></div>
+      <div class="what-point"><b>受け取り</b><span>カルテ画像をメールで</span></div>
     </div>
   </div>
 </section>
@@ -376,7 +404,7 @@
 <!-- ============ 診断で分かる4つのこと ============ -->
 <section class="doubt">
   <div class="wrap reveal">
-    <h2 class="section-title">診断で分かる3つのこと</h2>
+    <h2 class="section-title">カルテで分かる5つのこと</h2>
     <div class="finding-grid">
       <div class="finding-item">
         <div class="finding-en">VOICE TYPE</div>
@@ -392,6 +420,16 @@
         <div class="finding-en">VOCAL RANGE</div>
         <div class="finding-ja">音域</div>
         <p>最低音・最高音など、現在どのあたりまで声を出せるか確認します。</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-en">POINT</div>
+        <div class="finding-ja">今回のポイント</div>
+        <p>録音から見えた、今の発声の課題をお伝えします。</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-en">TRAINING</div>
+        <div class="finding-ja">おすすめトレーニング</div>
+        <p>課題に合わせて、次に取り組むとよい練習をお伝えします。</p>
       </div>
     </div>
 
@@ -415,39 +453,41 @@
         <div class="step-num">STEP 01</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-          <h5>聴く</h5>
-          <p>専用の発声ガイド音源を再生</p>
+          <h5>入力する</h5>
+          <p>性別とメールアドレスを入力（男性はE3、女性はA3から測ります）</p>
         </div>
       </div>
       <div class="step-item">
         <div class="step-num">STEP 02</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-          <h5>声を出す</h5>
-          <p>ガイドに合わせて発声し、スマホで録音</p>
+          <h5>歌って録音</h5>
+          <p>お手本の音を聞いて「ドレミファソファミレド」で録音。半音ずつ上げて、出せるところまで</p>
+          <span class="step-tag">ここまで無料</span>
         </div>
       </div>
       <div class="step-item">
         <div class="step-num">STEP 03</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <h5>送る</h5>
-          <p>録音した音声データを提出</p>
+          <h5>支払って提出</h5>
+          <p>PayPayで500円を送金して、録音を提出</p>
+          <span class="step-tag paid">¥500</span>
         </div>
       </div>
       <div class="step-item">
         <div class="step-num">STEP 04</div>
         <div class="step-body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3.5h6M9 9h6M9 13h6M9 17h3"/></svg>
-          <h5>知る</h5>
-          <p>希望者は詳しい診断結果を「ボイスカルテ」で受け取る</p>
+          <h5>カルテが届く</h5>
+          <p>ρが録音を聞いてカルテを作り、メールでお届け</p>
         </div>
       </div>
     </div>
     <div class="steps-footer">
       <span class="time-badge">
         <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-        所要時間：約5分
+        録音の目安：約5分
       </span>
     </div>
   </div>
@@ -456,7 +496,7 @@
 <!-- ============ ボイスカルテのサンプル ============ -->
 <section>
   <div class="wrap reveal">
-    <h2 class="section-title">あなたの結果は、<br class="only-sm">こんなカードになります。</h2>
+    <h2 class="section-title">届くカルテは、<br class="only-sm">こんなカードです。</h2>
     <p class="section-sub">「自分の場合はどうなるんだろう？」— サンプルをご覧ください</p>
 
     <div class="carte-wrap">
@@ -489,7 +529,7 @@
           <p>裏声から地声への接続を作る練習</p>
         </div>
       </div>
-      <p class="carte-footnote">※ 表示内容はサンプルです。実際の結果は録音内容に基づき異なります。</p>
+      <p class="carte-footnote">※ 表示内容はサンプルです。実際の結果は録音内容に基づき異なります。<br>※ 実際のカルテは、音域を鍵盤で表した図（地声域・換声点域・裏声域）がついた画像でお届けします。</p>
     </div>
   </div>
 </section>
@@ -511,38 +551,39 @@
 <!-- ============ 料金 ============ -->
 <section id="pricing">
   <div class="wrap reveal">
-    <h2 class="section-title">料金</h2>
+    <h2 class="section-title">無料と¥500の違い</h2>
     <div class="price-grid">
       <div class="price-card free">
-        <div class="price-head">発声テスト</div>
+        <div class="price-head">録音のお試し</div>
         <div class="price-body">
           <div class="amt">¥0</div>
           <div class="unit">無料</div>
           <div class="list">
-            <div>・発声ガイド</div>
-            <div>・約5分</div>
-            <div>・録音</div>
-            <div>・音声データ提出</div>
+            <div><span class="o">○</span>お手本の音を聞く</div>
+            <div><span class="o">○</span>歌って録音する</div>
+            <div><span class="o">○</span>自分の録音を聞き返す</div>
+            <div class="x">— 録音の提出</div>
+            <div class="x">— ボイスカルテ</div>
           </div>
         </div>
       </div>
       <div class="price-card paid">
-        <div class="price-head">詳細ボイス診断</div>
+        <div class="price-head">ボイスカルテ</div>
         <div class="price-body">
           <span class="beta">β版</span>
           <div class="amt">¥500</div>
-          <div class="unit">予定している内容</div>
+          <div class="unit">PayPayで支払い</div>
           <div class="list">
-            <div>・発声タイプ</div>
-            <div>・換声ポイント</div>
-            <div>・音域</div>
-            <div>・発声上の課題</div>
-            <div>・おすすめ練習</div>
+            <div><span class="o">○</span>無料でできること全部</div>
+            <div><span class="o">○</span>録音を提出</div>
+            <div><span class="o">○</span>ρがカルテを作成</div>
+            <div style="padding-left:1.3em; font-size:11.5px; color:var(--text-dim);">発声タイプ／換声ポイント／音域／今回のポイント／おすすめトレーニング</div>
+            <div><span class="o">○</span>カルテ画像をメールで受け取る</div>
           </div>
         </div>
       </div>
     </div>
-    <p class="price-note">※ 価格・内容は今後変更する可能性があります。</p>
+    <p class="price-note">※ 無料のままでは診断結果は表示されません。お支払いは、録音が終わって提出するときだけです。<br>※ 価格・内容は今後変更する可能性があります。</p>
   </div>
 </section>
 
@@ -564,11 +605,11 @@
     <h2>まずは、自分の声を知るところから。</h2>
     <p>
       上手い・下手ではなく、まずは今の自分がどんな声の使い方をしているのか。<br>
-      専用の発声テストなら、約5分で始められます。
+      録音は約5分。お支払いは、録音が終わって提出するときだけです。
     </p>
     <a class="btn-cta data" href="https://rowrowrho.github.io/voice-training-lp/range-recorder/" style="display:inline-flex;">
       <svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
-      発声テストをやってみる
+      ボイスカルテを作ってみる
     </a>
   </div>
 </section>
