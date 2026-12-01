@@ -36,7 +36,7 @@
   // Stripeの支払いリンク(¥500)。デプロイ後、Payment LinkのURLに置き換えてください。
   // 「支払い後のリダイレクト先」は payment-complete.html?session_id={CHECKOUT_SESSION_ID}
   // に設定しておく必要があります(設定ガイド参照)。
-  var STRIPE_PAYMENT_LINK_URL = "PUT_YOUR_STRIPE_PAYMENT_LINK_URL_HERE";
+  var STRIPE_PAYMENT_LINK_URL = "https://buy.stripe.com/14A9AM6FCfLw5JV4O96Na00";
 
   // 支払い確認結果を保存するlocalStorageのキー(payment-complete.html側と共通)
   var PAYMENT_STORAGE_KEY = "rho_range_recorder_payment";
