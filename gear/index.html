@@ -119,12 +119,13 @@
   <p style="margin-top:6px;">© RHOボイトレ / Reveal Hidden Opportunities</p>
 </footer>
 
-<script src="products.js?v=1"></script>
+<script src="products.js?v=2"></script>
 <script>
 (function(){
   var cats = window.GEAR_CATEGORIES || [];
-  var items = window.GEAR_PRODUCTS || [];
   var allowed = window.GEAR_ALLOWED_DOMAINS || [];
+  var list = document.getElementById('list');
+  var nav = document.getElementById('catNav');
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -132,7 +133,7 @@
     });
   }
   function hostOf(url){
-    var m = /^https:\/\/([^\/?#:]+)/i.exec(String(url || ''));
+    var m = /^https:\/\/([^\/?#:]+)/i.exec(String(url || '').trim());
     return m ? m[1].toLowerCase() : '';
   }
   // https かつ許可ドメイン（またはそのサブドメイン）だけ通す
@@ -145,69 +146,127 @@
     return false;
   }
   function isAmazon(url){
-    var h = hostOf(url);
-    return /(^|\.)amazon\.co\.jp$|(^|\.)amzn\.to$|(^|\.)amzn\.asia$/.test(h);
+    return /(^|\.)amazon\.co\.jp$|(^|\.)amzn\.to$|(^|\.)amzn\.asia$/.test(hostOf(url));
   }
-  // 画像は同じフォルダ内のファイル名だけ許可
+  // 画像は gear/images/ 内のファイル名だけ許可
   function safeImage(name){
-    return /^[\w\-.]+\.(jpe?g|png|webp)$/i.test(name || '') ? 'images/' + name : '';
+    name = String(name || '').trim();
+    return /^[\w\-.]+\.(jpe?g|png|webp)$/i.test(name) ? 'images/' + name : '';
   }
 
-  var visible = [];
-  for(var i=0;i<items.length;i++){
-    var p = items[i];
-    if(p && p.show === true && p.name && isSafeUrl(p.url)) visible.push(p);
-    else if(p && p.show === true && window.console) console.warn('[gear] 表示しなかった商品（URL未設定または許可外ドメイン）:', p.name);
-  }
-
-  // 広告表記
-  var hasAff = false, hasAmazonAff = false;
-  for(var j=0;j<visible.length;j++){
-    if(visible[j].affiliate){ hasAff = true; if(isAmazon(visible[j].url)) hasAmazonAff = true; }
-  }
-  if(hasAff){
-    var t = '<b>【PR】</b>このページには広告（アフィリエイトリンク）が含まれます。リンクから購入されると、RHOボイトレに紹介料が入ることがあります。';
-    if(hasAmazonAff) t += '<br>Amazonのアソシエイトとして、RHOボイトレは適格販売により収入を得ています。';
-    var pn = document.getElementById('prNote'); pn.innerHTML = t; pn.hidden = false;
-  }
-
-  var list = document.getElementById('list');
-  var nav = document.getElementById('catNav');
-  if(!visible.length){
-    list.innerHTML = '<div class="empty">ただいま準備中です🙏<br>もう少しお待ちください。</div>';
-    nav.style.display = 'none';
-    return;
-  }
-
-  var html = '', navHtml = '';
-  for(var c=0;c<cats.length;c++){
-    var cat = cats[c], cards = '';
-    for(var k=0;k<visible.length;k++){
-      var it = visible[k]; if(it.category !== cat.id) continue;
-      var img = safeImage(it.image);
-      var badges = '';
-      if(it.affiliate) badges += '<span class="badge pr">PR</span>';
-      if(it.rhoUses === true) badges += '<span class="badge uses">ρも使用中</span>';
-      cards +=
-        '<article class="card">' +
-          '<div class="card-img' + (img ? ' has-img' : '') + '">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(it.name) + '" loading="lazy">' : esc(cat.icon)) + '</div>' +
-          '<div class="card-body">' +
-            (badges ? '<div class="badges">' + badges + '</div>' : '') +
-            '<h3>' + esc(it.name) + '</h3>' +
-            (it.forWho ? '<p class="row"><span class="lbl">こんな人におすすめ</span>' + esc(it.forWho) + '</p>' : '') +
-            (it.reason ? '<p class="row"><span class="lbl">おすすめの理由</span>' + esc(it.reason) + '</p>' : '') +
-            (it.price ? '<p class="price">価格の目安：' + esc(it.price) + (it.priceDate ? ' <small>（' + esc(it.priceDate) + '時点）</small>' : '') + '</p>' : '') +
-            '<a class="btn-go" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer' + (it.affiliate ? ' sponsored' : '') + '" data-name="' + esc(it.name) + '">' +
-              '商品を詳しく見る <span class="shop">（' + esc(it.shop || '販売ページ') + '）</span></a>' +
-          '</div>' +
-        '</article>';
+  // ---------- スプレッドシート読み込み ----------
+  function parseCsv(text){
+    text = text.replace(/^﻿/, '');
+    var rows = [], row = [], cell = '', q = false;
+    for(var i=0;i<text.length;i++){
+      var c = text[i];
+      if(q){ if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+      else if(c === '"') q = true;
+      else if(c === ','){ row.push(cell); cell = ''; }
+      else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
+      else cell += c;
     }
-    if(!cards) continue;
-    html += '<section class="cat" id="cat-' + esc(cat.id) + '"><div class="cat-head"><h2>' + esc(cat.icon) + ' ' + esc(cat.name) + '</h2><p>' + esc(cat.desc) + '</p></div><div class="grid">' + cards + '</div></section>';
-    navHtml += '<a href="#cat-' + esc(cat.id) + '">' + esc(cat.icon) + ' ' + esc(cat.name) + '</a>';
+    if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+    return rows;
   }
-  list.innerHTML = html;
-  nav.innerHTML = navHtml;
+  function catIdOf(v){
+    v = String(v || '').trim();
+    for(var i=0;i<cats.length;i++){ if(cats[i].name === v || cats[i].id === v) return cats[i].id; }
+    return '';
+  }
+  function yes(v){ return /^(true|1|yes|はい|○|✅)$/i.test(String(v || '').trim()); }
+  // 見出しの名前で列を探す（列の順番を入れ替えても動く）
+  function rowsToItems(rows){
+    if(!rows.length) throw new Error('empty');
+    var head = rows[0].map(function(h){ return String(h).replace(/\s/g,''); });
+    function col(name){ return head.indexOf(name); }
+    var C = { show:col('表示'), cat:col('カテゴリ'), name:col('商品名'), forWho:col('こんな人におすすめ'), reason:col('おすすめの理由'),
+              price:col('価格の目安'), priceDate:col('価格を確認した日'), shop:col('販売先'), url:col('リンクURL'),
+              aff:col('アフィリエイト'), uses:col('ρも使用中'), image:col('画像ファイル名') };
+    // 見出しが違う＝シート以外（ログイン画面など）が返ってきた → 失敗扱い
+    if(C.name < 0 || C.url < 0 || C.show < 0) throw new Error('unexpected sheet format');
+    function g(r, i){ return i < 0 ? '' : String(r[i] == null ? '' : r[i]).trim(); }
+    var out = [];
+    for(var k=1;k<rows.length;k++){
+      var r = rows[k];
+      out.push({
+        show: yes(g(r,C.show)), category: catIdOf(g(r,C.cat)), name: g(r,C.name),
+        forWho: g(r,C.forWho), reason: g(r,C.reason), price: g(r,C.price), priceDate: g(r,C.priceDate),
+        shop: g(r,C.shop), url: g(r,C.url), affiliate: yes(g(r,C.aff)), rhoUses: yes(g(r,C.uses)), image: g(r,C.image)
+      });
+    }
+    return out;
+  }
+  function loadItems(){
+    var fallback = window.GEAR_PRODUCTS || [];
+    if(!window.GEAR_SHEET_CSV || !window.fetch) return Promise.resolve(fallback);
+    return fetch(window.GEAR_SHEET_CSV + '&_=' + Date.now(), { cache:'no-store' })
+      .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+      .then(function(t){ return rowsToItems(parseCsv(t)); })
+      .catch(function(err){
+        if(window.console) console.warn('[gear] シートを読めなかったので products.js を使います:', err);
+        return fallback;
+      });
+  }
+
+  // ---------- 表示 ----------
+  function render(items){
+    var visible = [];
+    for(var i=0;i<items.length;i++){
+      var p = items[i];
+      if(p && p.show === true && p.name && p.category && isSafeUrl(p.url)) visible.push(p);
+      else if(p && p.show === true && window.console) console.warn('[gear] 表示しなかった商品（カテゴリ・URL未設定、または許可外ドメイン）:', p.name);
+    }
+
+    var hasAff = false, hasAmazonAff = false;
+    for(var j=0;j<visible.length;j++){
+      if(visible[j].affiliate){ hasAff = true; if(isAmazon(visible[j].url)) hasAmazonAff = true; }
+    }
+    if(hasAff){
+      var t = '<b>【PR】</b>このページには広告（アフィリエイトリンク）が含まれます。リンクから購入されると、RHOボイトレに紹介料が入ることがあります。';
+      if(hasAmazonAff) t += '<br>Amazonのアソシエイトとして、RHOボイトレは適格販売により収入を得ています。';
+      var pn = document.getElementById('prNote'); pn.innerHTML = t; pn.hidden = false;
+    }
+
+    if(!visible.length){
+      list.innerHTML = '<div class="empty">ただいま準備中です🙏<br>もう少しお待ちください。</div>';
+      nav.style.display = 'none';
+      return;
+    }
+
+    var html = '', navHtml = '';
+    for(var c=0;c<cats.length;c++){
+      var cat = cats[c], cards = '';
+      for(var k=0;k<visible.length;k++){
+        var it = visible[k]; if(it.category !== cat.id) continue;
+        var img = safeImage(it.image);
+        var badges = '';
+        if(it.affiliate) badges += '<span class="badge pr">PR</span>';
+        if(it.rhoUses === true) badges += '<span class="badge uses">ρも使用中</span>';
+        cards +=
+          '<article class="card">' +
+            '<div class="card-img' + (img ? ' has-img' : '') + '">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(it.name) + '" loading="lazy">' : esc(cat.icon)) + '</div>' +
+            '<div class="card-body">' +
+              (badges ? '<div class="badges">' + badges + '</div>' : '') +
+              '<h3>' + esc(it.name) + '</h3>' +
+              (it.forWho ? '<p class="row"><span class="lbl">こんな人におすすめ</span>' + esc(it.forWho) + '</p>' : '') +
+              (it.reason ? '<p class="row"><span class="lbl">おすすめの理由</span>' + esc(it.reason) + '</p>' : '') +
+              (it.price ? '<p class="price">価格の目安：' + esc(it.price) + (it.priceDate ? ' <small>（' + esc(it.priceDate) + '時点）</small>' : '') + '</p>' : '') +
+              '<a class="btn-go" href="' + esc(String(it.url).trim()) + '" target="_blank" rel="noopener noreferrer' + (it.affiliate ? ' sponsored' : '') + '" data-name="' + esc(it.name) + '">' +
+                '商品を詳しく見る <span class="shop">（' + esc(it.shop || '販売ページ') + '）</span></a>' +
+            '</div>' +
+          '</article>';
+      }
+      if(!cards) continue;
+      html += '<section class="cat" id="cat-' + esc(cat.id) + '"><div class="cat-head"><h2>' + esc(cat.icon) + ' ' + esc(cat.name) + '</h2><p>' + esc(cat.desc) + '</p></div><div class="grid">' + cards + '</div></section>';
+      navHtml += '<a href="#cat-' + esc(cat.id) + '">' + esc(cat.icon) + ' ' + esc(cat.name) + '</a>';
+    }
+    list.innerHTML = html;
+    nav.innerHTML = navHtml;
+  }
+
+  list.innerHTML = '<div class="empty">読み込み中…</div>';
+  loadItems().then(render);
 
   // クリック計測（GA4）
   list.addEventListener('click', function(e){
