@@ -78,6 +78,14 @@
   .nav-tools-link:hover{background:var(--sky);}
   @media (max-width:480px){ .nav-tools-link{display:none;} }
 
+  /* ---------- 12月限定セール ---------- */
+  .dec-sale[hidden], .dec-normal[hidden]{display:none !important;}
+  .sale-band{background:var(--amber); color:var(--navy-2); text-align:center; font-weight:900; font-size:14px; padding:10px 16px; line-height:1.6;}
+  .sale-band small{font-weight:700; font-size:12px;}
+  .hero-price{flex-wrap:wrap;} .hero-price .unit{white-space:nowrap;}
+  .old-price{color:var(--text-dim); font-size:.55em; font-weight:700; text-decoration:line-through; margin-right:6px;}
+  .sale-tag{display:inline-block; background:var(--amber); color:var(--navy-2); font-size:11px; font-weight:900; padding:3px 10px; border-radius:100px; margin-left:6px; vertical-align:middle;}
+
   /* ---------- hero ---------- */
   .hero{padding:56px 0 20px;}
   .hero-grid{display:grid; grid-template-columns:1fr 0.92fr; gap:44px; align-items:center;}
@@ -432,6 +440,9 @@
   </div>
 </header>
 
+<!-- ============ 12月限定セール帯 ============ -->
+<div class="sale-band dec-sale">🎄 12月限定｜12月中に受けるレッスンは 12%OFF（60分 5,000円 → 4,400円）<br><small>※通常レッスンのみ。対面のスタジオ代1,500円は割引の対象外です</small></div>
+
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap hero-grid">
@@ -446,7 +457,7 @@
         <span class="badge">オンライン無料相談＆体験</span><span class="unit">30分・</span><span class="amt">0円<span style="font-size:14px;">※</span></span>
       </div>
       <div class="hero-price">
-        <span class="unit">60分</span><span class="amt">5,000円</span>
+        <span class="unit">60分</span><span class="amt dec-sale"><span class="old-price">5,000円</span>4,400円</span><span class="sale-tag dec-sale" style="margin-left:0;">12月限定 12%OFF</span><span class="amt dec-normal" hidden>5,000円</span>
       </div>
       <p class="hero-note">※対面の場合、スタジオ代など1,500円をいただきます</p>
       <div class="hero-ctas">
@@ -849,7 +860,8 @@
     <div class="price-card">
       <div class="price-head">ボイストレーニング</div>
       <div class="price-body">
-        <span class="unit">60分</span> <span class="amt">5,000円</span>
+        <span class="unit">60分</span> <span class="amt dec-sale"><span class="old-price">5,000円</span>4,400円</span><span class="amt dec-normal" hidden>5,000円</span>
+        <div class="dec-sale"><span class="sale-tag" style="margin-left:0;">🎄12月限定 12%OFF</span><p class="fine" style="margin-top:8px;">12月中に受けるレッスンが対象です<br>（対面のスタジオ代1,500円は割引なし）</p></div>
         <div class="list">
           <div>・歌唱チェック</div>
           <div>・原因分析</div>
@@ -972,5 +984,13 @@
   });
 </script>
 
+<script>
+/* 12月限定 12%OFF：2027-01-01 0:00(日本時間)をすぎたら自動で通常表示に戻す */
+(function(){
+  if (Date.now() < Date.parse('2027-01-01T00:00:00+09:00')) return;
+  document.querySelectorAll('.dec-sale').forEach(function(e){ e.hidden = true; });
+  document.querySelectorAll('.dec-normal').forEach(function(e){ e.hidden = false; });
+})();
+</script>
 </body>
 </html>
