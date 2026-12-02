@@ -119,11 +119,26 @@
   <p style="margin-top:6px;">© RHOボイトレ / Reveal Hidden Opportunities</p>
 </footer>
 
-<script src="products.js?v=2"></script>
+<script src="products.js?v=3"></script>
 <script>
 (function(){
-  var cats = window.GEAR_CATEGORIES || [];
-  var allowed = window.GEAR_ALLOWED_DOMAINS || [];
+  // products.js が読めなかったとき（ファイル名の大文字・小文字ちがいなど）の予備設定
+  var DEFAULT_CATS = [
+    { id:"mic", icon:"🎙️", name:"マイク", desc:"声を録音・配信するときの入口になる機材です。" },
+    { id:"interface", icon:"🎛️", name:"オーディオインターフェース", desc:"マイクをパソコンやスマホにつなぐための機材です。" },
+    { id:"headphone", icon:"🎧", name:"ヘッドホン・イヤホン", desc:"伴奏や自分の声を、正確に聞いて確認するために使います。" },
+    { id:"accessory", icon:"🧷", name:"ポップガード・マイクスタンド", desc:"息の「ボフッ」という音を防いだり、マイクを固定したりします。" },
+    { id:"recording", icon:"📹", name:"録音・配信関連", desc:"録音や配信をしやすくする周辺機材です。" },
+    { id:"practice", icon:"🎵", name:"発声練習グッズ", desc:"日々の発声練習に役立つアイテムです。" },
+    { id:"throat", icon:"💧", name:"のどケア（ミスト・のど飴）", desc:"練習や本番の前後に、のどをいたわるためのアイテムです。" },
+    { id:"book", icon:"📚", name:"書籍", desc:"発声や歌のしくみを、自分のペースで学べる本です。" }
+  ];
+  var DEFAULT_DOMAINS = ["amazon.co.jp","amzn.to","amzn.asia","rakuten.co.jp","hb.afl.rakuten.co.jp","a.r10.to","soundhouse.co.jp"];
+  var DEFAULT_SHEET = "https://docs.google.com/spreadsheets/d/1to8aS2nxgYGxLHZCnF__1QvGNzv8Go2JGfd2ut5zP1k/gviz/tq?tqx=out:csv&gid=0";
+
+  var cats = (window.GEAR_CATEGORIES && window.GEAR_CATEGORIES.length) ? window.GEAR_CATEGORIES : DEFAULT_CATS;
+  var allowed = (window.GEAR_ALLOWED_DOMAINS && window.GEAR_ALLOWED_DOMAINS.length) ? window.GEAR_ALLOWED_DOMAINS : DEFAULT_DOMAINS;
+  var sheetCsv = window.GEAR_SHEET_CSV || DEFAULT_SHEET;
   var list = document.getElementById('list');
   var nav = document.getElementById('catNav');
 
@@ -199,8 +214,8 @@
   }
   function loadItems(){
     var fallback = window.GEAR_PRODUCTS || [];
-    if(!window.GEAR_SHEET_CSV || !window.fetch) return Promise.resolve(fallback);
-    return fetch(window.GEAR_SHEET_CSV + '&_=' + Date.now(), { cache:'no-store' })
+    if(!window.fetch) return Promise.resolve(fallback);
+    return fetch(sheetCsv + '&_=' + Date.now(), { cache:'no-store' })
       .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
       .then(function(t){ return rowsToItems(parseCsv(t)); })
       .catch(function(err){
