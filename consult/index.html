@@ -294,6 +294,7 @@
   var STEP_MIN = 30;                                      // 開始時刻の刻み
   var DAYS_AHEAD = 60;                                    // 何日先まで選べるか
   var MIN_LEAD_MIN = 0;                                   // 今から何分後以降を選べるか（0＝今より後ならOK）
+  var SAME_DAY_OK = false;                                // false＝今日のレッスンは受け付けない（明日から選べる）
 
   var W = ['日', '月', '火', '水', '木', '金', '土'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -353,6 +354,7 @@
     if (startMin < WORK_START_MIN || startMin + kindLen > WORK_END_MIN) return false;
     if (way === '対面' && start.getHours() >= FACE_LAST_START_HOUR) return false;
     if (start.getTime() < Date.now() + MIN_LEAD_MIN * 60000) return false;
+    if (start < firstDay()) return false;
     var s0 = start.getTime(), e0 = s0 + kindLen * 60000;
     for (var i = 0; i < busy.length; i++) { if (s0 < busy[i].e && e0 > busy[i].s) return false; }
     return true;
@@ -365,6 +367,7 @@
     return list;
   }
   function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+  function firstDay() { var t = today0(); if (!SAME_DAY_OK) t.setDate(t.getDate() + 1); return t; }
   function lastDay() { var t = today0(); t.setDate(t.getDate() + DAYS_AHEAD); return t; }
   function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function dayOpen(day) {
@@ -374,7 +377,7 @@
 
   /* ===== カレンダー描画 ===== */
   var viewY, viewM, selDay = null, selStart = null;
-  (function () { var t = today0(); viewY = t.getFullYear(); viewM = t.getMonth(); })();
+  (function () { var t = firstDay(); viewY = t.getFullYear(); viewM = t.getMonth(); })();
 
   function renderCal() {
     if (!BUSY) return;
@@ -384,7 +387,7 @@
       var h = document.createElement('div'); h.className = 'cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''); h.textContent = w; h.setAttribute('role', 'columnheader'); grid.appendChild(h);
     });
     var first = new Date(viewY, viewM, 1), days = new Date(viewY, viewM + 1, 0).getDate();
-    var t0 = today0(), last = lastDay();
+    var t0 = firstDay(), last = lastDay();
     for (var b = 0; b < first.getDay(); b++) { var e = document.createElement('div'); e.className = 'day blank'; grid.appendChild(e); }
     for (var d = 1; d <= days; d++) {
       var day = new Date(viewY, viewM, d);
