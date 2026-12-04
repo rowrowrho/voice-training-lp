@@ -284,11 +284,9 @@
   var OLD_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdZrPYhl0lcIF4G7D2PoSKxdQZFhK7JmhZqODflY7RTLiwuoQ/viewform?usp=publish-editor';
   var REPLY_TEXT = '内容を確認して、入力いただいたメールアドレスにご連絡します。';
 
-  // 受付不可タブ（スプレッドシート「ライブ履歴管理」の 受付不可 / gid=3）
-  var BUSY_CSV = 'https://docs.google.com/spreadsheets/d/1eiZaXxZ5tjReIJGOMoWcFT_HDeXB0zMFhTVOfnIEm38/gviz/tq?tqx=out:csv&gid=3';
-  // ★ 予定の前後にあける時間（分）。今までのフォームと同じ値のまま。
-  //   EYSのレッスン：開始の1時間前〜終了の2時間後 ／ それ以外の予定：前後1時間
-  var BUFFER = { eys: { before: 60, after: 120 }, other: { before: 60, after: 60 } };
+  // 予約できない時間は、GAS（ENDPOINT?busy=1）がGoogleカレンダー＋受付不可タブから作って返す。
+  // 予定の前後にあける時間（EYS：前1時間・後2時間／それ以外：前後1時間）もGAS側で足してある。
+  var BUSY_URL = ENDPOINT + '?busy=1';
   var WORK_START_MIN = 10 * 60, WORK_END_MIN = 22 * 60;  // 稼働時間 10:00〜22:00（レッスンが収まる時間だけ）
   var FACE_LAST_START_HOUR = 21;                          // 対面は21時以降に始まるレッスンを受け付けない
   var STEP_MIN = 30;                                      // 開始時刻の刻み
@@ -312,38 +310,15 @@
 
   /* ===== 受付不可データ ===== */
   var BUSY = null;          // null＝まだ読めていない（このあいだは何も選ばせない）
-  function parseCsv(text) {
-    text = text.replace(/^﻿/, '');
-    var rows = [], row = [], cell = '', q = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
-      else if (c === '"') q = true;
-      else if (c === ',') { row.push(cell); cell = ''; }
-      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
-      else cell += c;
-    }
-    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    return rows;
-  }
-  function toBusy(rows) {
-    // 見出しが「日付」で始まらない＝シートではないもの（ログイン画面など）が返ってきた → 失敗扱い
-    if (!rows.length || String(rows[0][0] || '').replace(/\s/g, '') !== '日付') throw new Error('unexpected sheet format');
-    var out = [];
-    rows.slice(1).forEach(function (r) {
-      var d = String(r[0] || '').trim().match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
-      var a = String(r[1] || '').trim().match(/^(\d{1,2}):(\d{2})/), b = String(r[2] || '').trim().match(/^(\d{1,2}):(\d{2})/);
-      if (!d || !a || !b) return;
-      var s0 = new Date(+d[1], +d[2] - 1, +d[3], +a[1], +a[2]), e0 = new Date(+d[1], +d[2] - 1, +d[3], +b[1], +b[2]);
-      var buf = /EYS/i.test(String(r[3] || '')) ? BUFFER.eys : BUFFER.other;
-      out.push({ s: s0.getTime() - buf.before * 60000, e: e0.getTime() + buf.after * 60000 });
-    });
-    return out;
-  }
   function loadBusy() {
-    return fetch(BUSY_CSV + '&_=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) { return toBusy(parseCsv(t)); });
+    return fetch(BUSY_URL + '&_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        // ok:true と配列がそろっていないもの（エラー・ログイン画面など）は失敗扱い → カレンダーを止める
+        if (!j || j.ok !== true || !Array.isArray(j.busy)) throw new Error('unexpected response');
+        return j.busy.map(function (b) { return { s: +b[0], e: +b[1] }; })
+          .filter(function (b) { return isFinite(b.s) && isFinite(b.e); });
+      });
   }
 
   /* ===== 判定（カレンダー表示と送信前チェックの両方がこれだけを使う） ===== */
@@ -585,6 +560,8 @@
     var fd = new URLSearchParams();
     Object.keys(d).forEach(function (k) { fd.append(k, d[k] || ''); });
     fd.append('summary', summary(d)); fd.append('form', FORM_ID);
+    // GAS側の最終確認用（シートには保存されない）
+    if (!$('#slotTbd').checked && selStart) { fd.append('slotStart', String(selStart.getTime())); fd.append('len', String(lenMin())); }
     // GASは保存できたら「ok」、受け付けられなかったら「ng」を返す（Content-Typeは付けない＝プリフライトなし）
     fetch(ENDPOINT, { method: 'POST', body: fd }).then(function (res) {
       return res.text().then(function (t) { return { res: res, text: String(t || '').trim() }; }, function () { return { res: res, text: '' }; });
@@ -597,8 +574,24 @@
         showDone('', true); return;
       }
       if (r.res.ok && r.text === 'ok') { track('consult_complete', { kind: d.kind, way: d.way }); showDone(''); }
+      else if (r.res.ok && r.text === 'busy') { slotTakenFlow(); }
       else showSendErr(r.text === 'ng' ? 'rejected' : 'server_' + r.res.status);
     });
+  }
+
+  // 選んだ日時が、送信の直前に埋まっていたとき
+  function slotTakenFlow(fromServer) {
+    resetBtn();
+    var msg = '選んだ日時に、ちょうど別の予定が入りました。お手数ですが、別の日時を選び直してください。';
+    var show = function () {
+      if (selStart && !canStart(selStart, BUSY, lenMin(), val('way'))) revalidatePick(msg);
+      else { selStart = null; $('#slotLost').textContent = msg; $('#slotLost').hidden = false; revalidatePick(); }
+      $('#q-slot').classList.add('invalid');
+      $('#q-slot').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    track('consult_slot_taken');
+    // GASに断られたときは、最新の空き状況を読み直してから表示する
+    loadBusy().then(function (b) { BUSY = b; show(); }, function () { show(); });
   }
 
   $('#f').addEventListener('submit', function (ev) {
@@ -614,14 +607,7 @@
     btn.textContent = '空き状況を確認しています…';
     loadBusy().then(function (b) {
       BUSY = b;
-      if (!canStart(selStart, BUSY, lenMin(), val('way'))) {
-        resetBtn();
-        revalidatePick('選んだ日時に、ちょうど別の予定が入りました。お手数ですが、別の日時を選び直してください。');
-        $('#q-slot').classList.add('invalid');
-        $('#q-slot').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        track('consult_slot_taken');
-        return;
-      }
+      if (!canStart(selStart, BUSY, lenMin(), val('way'))) { slotTakenFlow(); return; }
       send(d);
     }, function () {
       // 読み直しに失敗しても、ページを開いたときの空き状況では選べていたので、そのまま送る
