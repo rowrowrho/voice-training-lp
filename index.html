@@ -345,6 +345,8 @@
   .trainer-tags{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;}
   .trainer-tags span{font-size:11.5px; background:var(--sky); color:var(--navy); border-radius:100px; padding:6px 13px; font-weight:700;}
   .trainer-note{display:inline-block; margin-top:18px; font-size:13px; font-weight:700; color:var(--blue); border-bottom:1.5px solid var(--blue); padding-bottom:1px;}
+  .trainer-links{display:flex; flex-wrap:wrap; gap:0 18px;}
+  .trainer-links .trainer-note{margin-top:12px;}
   @media (max-width:560px){
     .trainer{grid-template-columns:1fr; text-align:center;}
     .trainer-photo{margin:0 auto;}
@@ -499,6 +501,7 @@
         <span>無料相談＆体験を申し込む<span class="sub">相談だけでもOK！</span></span>
       </a>
       <a class="lv-more" href="lesson/" onclick="if(window.gtag)gtag('event','lesson_click',{link_name:'lp_video_more'})">ほかのレッスン動画も見る →</a>
+      <a class="lv-more" href="https://www.youtube.com/@rho_voicestudy" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','youtube_click',{link_name:'lp_video_voicestudy'})">▶ YouTubeでボイトレ動画を見る →</a>
     </div>
     <div class="hero-photo-sp" aria-hidden="true">
       <div class="hero-photo">
@@ -676,6 +679,9 @@
           <span>ライブ出演60本以上</span>
         </div>
         <a class="trainer-note" href="https://note.com/row_row_rho" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'trainer_profile'})">note連載「実践ボイトレ」を読む →</a>
+        <div class="trainer-links">
+          <a class="trainer-note" href="https://www.youtube.com/@rho_voicestudy" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','youtube_click',{link_name:'trainer_voicestudy'})">▶ ボイトレのYouTube →</a>
+        </div>
       </div>
     </div>
   </div>
