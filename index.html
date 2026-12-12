@@ -32,6 +32,7 @@
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth; scroll-padding-top:90px;}
+  @media (max-width:600px){ html{scroll-padding-top:120px;} }
   body{
     background:var(--bg); color:var(--text); font-family:var(--sans);
     line-height:1.85; -webkit-font-smoothing:antialiased;
@@ -77,6 +78,22 @@
   }
   .nav-tools-link:hover{background:var(--sky);}
   @media (max-width:480px){ .nav-tools-link{display:none;} }
+  .nav-btns{display:flex; align-items:center; gap:8px;}
+  .nav-jump{
+    display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    font-size:13.5px; font-weight:700; color:var(--navy); background:#fff;
+    padding:10px 16px; border-radius:10px; border:1.5px solid var(--navy); white-space:nowrap;
+    transition:background .2s ease;
+  }
+  .nav-jump:hover{background:var(--sky);}
+  /* スマホ：ロゴの下に3つのボタンを横並び */
+  @media (max-width:600px){
+    .nav-inner{flex-wrap:wrap; gap:6px; padding:8px 12px;}
+    .brand{font-size:15px;}
+    .nav-btns{width:100%; display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:6px;}
+    .nav-btns .nav-jump, .nav-btns .btn-cta{justify-content:center; font-size:12px; padding:9px 4px; white-space:nowrap;}
+    .nav-btns .btn-cta .plane{width:13px; height:13px;}
+  }
 
   /* ---------- 12月限定セール ---------- */
   .dec-sale[hidden], .dec-normal[hidden]{display:none !important;}
@@ -107,6 +124,14 @@
   .hero-ctas{margin-top:26px;}
   .hero-note{margin-top:10px; font-size:12px; color:var(--text-dim);}
   .hero-cta-note{margin-top:12px; font-size:13px; color:var(--text); line-height:1.8;}
+  /* スマホ：見出しのすぐ下に相談ボタンを出す（PCの並びは変えない） */
+  @media (max-width:520px){
+    .hero{padding-top:36px;}
+    .hero-copy{display:flex; flex-direction:column; align-items:flex-start;}
+    .hero-copy .hero-ctas{order:1; margin-top:20px;}
+    .hero-copy .hero-price, .hero-copy .hero-note{order:2;}
+    .hero-sub{margin-top:14px;}
+  }
 
   /* ---------- 無料相談＆体験でできること ---------- */
   .free-flow{background:var(--paper); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
@@ -158,6 +183,11 @@
   .pain-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px 30px; max-width:640px; margin:40px auto 0;}
   .pain-item{display:flex; align-items:flex-start; gap:10px; font-size:14.5px; color:var(--text);}
   .pain-item svg{width:20px; height:20px; flex-shrink:0; margin-top:2px;}
+  .pain-cols{display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:860px; margin:36px auto 0;}
+  .pain-col{background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:20px 22px;}
+  .pain-col-title{font-size:16.5px; color:var(--navy); margin-bottom:14px;}
+  .pain-col .pain-grid{grid-template-columns:1fr; gap:12px; max-width:none; margin:0;}
+  @media (max-width:760px){ .pain-cols{grid-template-columns:1fr; gap:12px;} .pain-col{padding:18px;} }
 
   .quote-box{
     max-width:620px; margin:44px auto 0; background:var(--navy); color:#fff;
@@ -329,6 +359,9 @@
   .method-bar h3{font-size:16px; color:var(--navy); margin-bottom:10px;}
   .method-bar p{font-size:13.5px; color:var(--text-dim); line-height:1.9;}
 
+  #about{padding-top:20px;}
+  #about .trainer{margin-top:0;}
+  .tools-sec .range-tools{margin-top:0;}
   /* ---------- trainer profile ---------- */
   .trainer{
     max-width:760px; margin:44px auto 0; background:var(--paper); border:1px solid var(--line);
@@ -432,8 +465,9 @@
 <header class="nav">
   <div class="nav-inner">
     <div class="brand">RHO ボイトレ</div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <a class="nav-tools-link" href="#voice-tools">🎤 声を測ってみる</a>
+    <div class="nav-btns">
+      <a class="nav-jump" href="#voice-tools" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'tools'})">🎤 人気ツール</a>
+      <a class="nav-jump" href="#note-read" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'articles'})">📖 記事紹介</a>
       <a class="btn-cta" href="consult/" data-consult="cta_nav">
         <svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
         無料相談＆体験
@@ -448,12 +482,12 @@
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow-pill">初心者向けボイストレーニング</span>
-      <h1>高音が出ないのは、<br>才能ではなく<br><span class="mark">「原因」を知らないだけ。</span></h1>
+    <div class="hero-copy">
+      <span class="eyebrow-pill">歌う声・話す声のボイストレーニング</span>
+      <h1>歌う声も、話す声も。<br><span class="mark">声の悩みを<br>一緒に整理します。</span></h1>
       <p class="hero-sub">
-        ハリウッド式ボイストレーニングの考え方をベースに、あなたの声を一緒に分析。<br>
-        「なぜ歌えないのか」を見つけて、練習の方向性をはっきりさせるレッスンです。
+        「高音が苦しい」「授業やプレゼンで声が届きにくい」「話すと声が疲れる」。<br>
+        元中学校教員で、現役の歌い手・ボイストレーナーのρが、あなたの声を聴きながら、練習の方向性を一緒に考えます。
       </p>
       <div class="hero-price trial">
         <span class="badge">オンライン無料相談＆体験</span><span class="unit">30分・</span><span class="amt">0円<span style="font-size:14px;">※</span></span>
@@ -465,9 +499,9 @@
       <div class="hero-ctas">
         <a class="btn-cta" href="consult/" data-consult="cta_hero">
           <svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
-          <span>無料相談＆体験を申し込む<span class="sub">相談だけでもOK！</span></span>
+          <span>無料で声の相談をする<span class="sub">オンライン30分・0円</span></span>
         </a>
-        <p class="hero-cta-note">相談だけでも、実際に声を出す体験でもOK。<br>あなたの希望に合わせて30分をご案内します。</p>
+        <p class="hero-cta-note"><b>オンライン30分</b>／相談だけでもOK・<b>歌わなくても大丈夫</b>です。<br>歌の悩みでも、話す声の悩みでも、あなたの希望に合わせてご案内します。</p>
       </div>
     </div>
 
@@ -476,6 +510,51 @@
         <path d="M0,20 Q15,5 30,20 T60,20 Q75,35 90,20 T120,20 Q135,6 150,20 T180,20 Q195,34 210,20 T240,20 Q255,8 270,20 T300,20"
           fill="none" stroke-width="2" opacity="0.85"/>
       </svg>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="hero-photo-sp" aria-hidden="true">
+      <div class="hero-photo">
+        <svg class="wave" viewBox="0 0 300 40" width="100%" height="40">
+          <path d="M0,20 Q15,5 30,20 T60,20 Q75,35 90,20 T120,20 Q135,6 150,20 T180,20 Q195,34 210,20 T240,20 Q255,8 270,20 T300,20"
+            fill="none" stroke-width="2" opacity="0.85"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAIN ============ -->
+<section class="pain">
+  <div class="wrap reveal">
+    <h2 class="section-title">こんなお悩みありませんか？</h2>
+    <div class="pain-cols">
+      <div class="pain-col">
+        <h3 class="pain-col-title">🎤 歌う声</h3>
+        <div class="pain-grid">
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>高音になると声が苦しくなる</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>高いところで声が裏返る</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>音程が安定しない</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>ミックスボイスがよく分からない</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>なんとなく歌いづらい・独学で何をすればいいか分からない</div>
+        </div>
+      </div>
+      <div class="pain-col">
+        <h3 class="pain-col-title">🗣️ 話す声</h3>
+        <div class="pain-grid">
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>授業・プレゼン・接客で聞き返されやすい</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>「声が小さい」と言われる</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>滑舌が気になる・抑揚がつけにくい</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>長く話すと声が疲れる</div>
+          <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>自分の声の問題点が分からない</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      頑張っているのに、思うように歌えない・声が届かない。<br>
+      その原因は<strong>「努力不足」ではなく</strong>、<br>
+      練習方法が今のあなたに合っていないからです。
     </div>
   </div>
 </section>
@@ -502,35 +581,6 @@
       </a>
       <a class="lv-more" href="lesson/" onclick="if(window.gtag)gtag('event','lesson_click',{link_name:'lp_video_more'})">ほかのレッスン動画も見る →</a>
       <a class="lv-more" href="https://www.youtube.com/@rho_voicestudy" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','youtube_click',{link_name:'lp_video_voicestudy'})">▶ YouTubeでボイトレ動画を見る →</a>
-    </div>
-    <div class="hero-photo-sp" aria-hidden="true">
-      <div class="hero-photo">
-        <svg class="wave" viewBox="0 0 300 40" width="100%" height="40">
-          <path d="M0,20 Q15,5 30,20 T60,20 Q75,35 90,20 T120,20 Q135,6 150,20 T180,20 Q195,34 210,20 T240,20 Q255,8 270,20 T300,20"
-            fill="none" stroke-width="2" opacity="0.85"/>
-        </svg>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ PAIN ============ -->
-<section class="pain">
-  <div class="wrap reveal">
-    <h2 class="section-title">こんなお悩みありませんか？</h2>
-    <div class="pain-grid">
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>高音になると声が苦しくなる</div>
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>音程が安定しない</div>
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>ミックスボイスがよく分からない</div>
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>独学で何をすればいいか分からない</div>
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>動画を見ても上達しない</div>
-      <div class="pain-item"><svg viewBox="0 0 24 24" fill="none" stroke="#2E76B6" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>自分の声の問題点が分からない</div>
-    </div>
-
-    <div class="quote-box">
-      頑張って練習しているのに、思うように歌えない。<br>
-      その原因は<strong>「努力不足」ではなく</strong>、<br>
-      練習方法が今のあなたに合っていないからです。
     </div>
   </div>
 </section>
@@ -559,95 +609,6 @@
     </div>
     <p class="cause-footer">だから、みんな同じ練習をしても<span class="mark">上達しない</span>んです。</p>
 
-    <div class="range-tools" id="voice-tools">
-      <span class="tools-eyebrow">✨ RHOボイトレの人気ツール</span>
-      <h4>まずは自分の声を測ってみる</h4>
-      <p>ブラウザ上ですぐ試せる声診断ツール<br>(テスト版)</p>
-      <div class="btn-row">
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/key-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'key_finder'})">
-          <span class="tool-icon">🎼</span>
-          <span class="tool-name">最適キー探し</span>
-          <span class="tool-desc">自分の音域と曲の音域を入れると、歌いやすいキー（±何半音）がわかります。鍵盤で地声域・換声点・裏声域も見られます</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/song-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'song_finder'})">
-          <span class="tool-icon">🔍</span>
-          <span class="tool-name">歌える曲さがし🆕</span>
-          <span class="tool-desc">自分の音域を入れると、原曲キーや＋1・−2などにしたときに歌える曲がわかります。音域診断の結果は自動で入ります</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">探してみる →</span>
-        </a>
-        <a class="range-btn" href="https://x.gd/d9cn6" target="_blank" rel="noopener">
-          <span class="tool-icon">🎤</span>
-          <span class="tool-name">音域診断</span>
-          <span class="tool-desc">リアルタイムで自分の音域をチェック</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/rhythm_check/" target="_blank" rel="noopener">
-          <span class="tool-icon">🥁</span>
-          <span class="tool-name">リズムキープチャレンジ</span>
-          <span class="tool-desc">タップのズレを「何拍分」かで診断。裏拍にも挑戦！</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/pitch-discrimination/" target="_blank" rel="noopener">
-          <span class="tool-icon">🎧</span>
-          <span class="tool-name">音感チェック</span>
-          <span class="tool-desc">2つの音を聞き比べて相対音感をテスト</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/absolute-pitch/" target="_blank" rel="noopener">
-          <span class="tool-icon">🎹</span>
-          <span class="tool-name">絶対音感チェック</span>
-          <span class="tool-desc">単音を聞いて音名を当てられるか挑戦</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/larynx-atlas/" target="_blank" rel="noopener">
-          <span class="tool-icon">📚</span>
-          <span class="tool-name">喉頭筋図鑑（調整中）</span>
-          <span class="tool-desc">声帯を開く・閉じる・伸ばす筋肉はどこ？名前を選ぶと解剖図に色がつきます</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">見てみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/voice-check/" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'voice_check'})">
-          <span class="tool-icon">📋</span>
-          <span class="tool-name">ボイスカルテ</span>
-          <span class="tool-desc">お手本に合わせて歌った録音を、ρが聞いてカルテにまとめます。音域・換声ポイント・発声タイプ・おすすめ練習がわかります</span>
-          <span class="tool-price paid">録音・送信は無料／カルテ¥500</span>
-          <span class="tool-go">くわしく見る →</span>
-        </a>
-      </div>
-      <p class="tools-note">登録不要ですぐ試せます（ボイスカルテのみ¥500）</p>
-    </div>
-
-    <div class="note-read" id="note-read">
-      <span class="nr-eyebrow">📖 まず読んでみる</span>
-      <h4>レッスンの前に、考え方だけ先に知りたい方へ</h4>
-      <p class="nr-lead">ρがnoteに書いている記事から、はじめて読むのにおすすめの3本です。</p>
-      <div class="nr-list">
-        <a class="nr-item" href="https://note.com/row_row_rho/n/n6cf1714d2349" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_taikendan'})">
-          <span class="nr-kind">体験談（無料）</span>
-          <span class="nr-title">高音を張り上げ続けていた僕が、地声と裏声がつながって喉のしんどさが消えるまで</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-        <a class="nr-item" href="https://note.com/row_row_rho/n/na7645b64f831" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_seitai'})">
-          <span class="nr-kind">連載｜声のしくみ</span>
-          <span class="nr-title">【ボイトレ教科書①】声帯のつくり — 声はどうやって生まれるのか</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-        <a class="nr-item" href="https://note.com/row_row_rho/n/n685f66cac7ad" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_mix'})">
-          <span class="nr-kind">連載⑦｜一部有料（¥300）</span>
-          <span class="nr-title">【ボイトレ基礎⑦】ミックスボイスの正体は、2つの筋肉の「配分」だった</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-      </div>
-      <a class="nr-all" href="https://note.com/row_row_rho" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_all'})">連載「歌い手のための実践ボイトレ」をすべて見る →</a>
-    </div>
-
     <div class="method-bar">
       <h3>ハリウッド式ボイストレーニングとは</h3>
       <p>
@@ -656,6 +617,12 @@
       </p>
     </div>
 
+  </div>
+</section>
+
+<!-- ============ 自己紹介 ============ -->
+<section id="about">
+  <div class="wrap reveal">
     <div class="trainer">
       <div class="trainer-photo">
         <img src="images/profile.jpg" alt="ρ">
@@ -811,31 +778,30 @@
   </div>
 </section>
 
-<!-- ============ PRICING ============ -->
 <!-- ============ 無料相談＆体験でできること ============ -->
 <section class="free-flow" id="free-flow">
   <div class="wrap reveal">
-    <h2 class="section-title">無料相談＆体験でできること</h2>
-    <p class="ff-lead">オンライン30分・0円。相談だけでも、体験だけでも、両方でもOKです。</p>
+    <h2 class="section-title">無料相談の流れ</h2>
+    <p class="ff-lead">オンライン30分・0円。歌の悩みでも、話す声の悩みでもOK。相談だけでも大丈夫です。</p>
     <div class="ff-grid">
       <div class="ff-item">
         <span class="ff-num">1</span>
-        <h3>悩みを話す</h3>
-        <p>歌の悩みや目標、普段困っていることを一緒に整理します。</p>
+        <h3>困る場面を聞く</h3>
+        <p>歌うとき、授業やプレゼン、接客など、どんな場面で困っているかを一緒に整理します。</p>
       </div>
       <div class="ff-item">
         <span class="ff-num">2</span>
-        <h3>希望があれば声を出してみる</h3>
-        <p>実際の発声を確認し、今の声の傾向に合わせた簡単なトレーニングを体験できます。</p>
+        <h3>希望があれば、声を確認</h3>
+        <p>歌や、いつもの挨拶・話し方などで今の声を聴かせてもらい、声の傾向を確認します。簡単なトレーニングも体験できます。</p>
         <span class="ff-tag">希望する方だけ</span>
       </div>
       <div class="ff-item">
         <span class="ff-num">3</span>
-        <h3>次の一歩を知る</h3>
-        <p>今後どんな練習に取り組むとよいか、方向性を一緒に考えます。</p>
+        <h3>合いそうな練習を一緒に考える</h3>
+        <p>あなたの目的に合いそうな練習と、今後の方向性を一緒に考えます。</p>
       </div>
     </div>
-    <p class="ff-note">無理に歌う必要はありません。相談だけのご利用も歓迎です。</p>
+    <p class="ff-note">歌わなくても大丈夫です。相談だけのご利用も歓迎です。</p>
     <div class="ff-cta">
       <a class="btn-cta" href="consult/" data-consult="cta_free_flow">
         <svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
@@ -892,6 +858,101 @@
       <details class="faq-item"><summary>何を持っていけばいいですか？</summary><p>普段歌っている曲があればOKです。歌詞や音源があればスムーズです。</p></details>
       <details class="faq-item"><summary>オンラインでもできますか？</summary><p>はい、可能です。ビデオ通話でのレッスンにも対応しています。</p></details>
     </div>
+  </div>
+</section>
+
+<!-- ============ 人気ツール・記事紹介 ============ -->
+<section class="tools-sec" id="tools">
+  <div class="wrap reveal">
+    <div class="range-tools" id="voice-tools">
+      <span class="tools-eyebrow">✨ RHOボイトレの人気ツール</span>
+      <h4>まずは自分の声を測ってみる</h4>
+      <p>ブラウザ上ですぐ試せる声診断ツール<br>(テスト版)</p>
+      <div class="btn-row">
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/key-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'key_finder'})">
+          <span class="tool-icon">🎼</span>
+          <span class="tool-name">最適キー探し</span>
+          <span class="tool-desc">自分の音域と曲の音域を入れると、歌いやすいキー（±何半音）がわかります。鍵盤で地声域・換声点・裏声域も見られます</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">試してみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/song-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'song_finder'})">
+          <span class="tool-icon">🔍</span>
+          <span class="tool-name">歌える曲さがし🆕</span>
+          <span class="tool-desc">自分の音域を入れると、原曲キーや＋1・−2などにしたときに歌える曲がわかります。音域診断の結果は自動で入ります</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">探してみる →</span>
+        </a>
+        <a class="range-btn" href="https://x.gd/d9cn6" target="_blank" rel="noopener">
+          <span class="tool-icon">🎤</span>
+          <span class="tool-name">音域診断</span>
+          <span class="tool-desc">リアルタイムで自分の音域をチェック</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">試してみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/rhythm_check/" target="_blank" rel="noopener">
+          <span class="tool-icon">🥁</span>
+          <span class="tool-name">リズムキープチャレンジ</span>
+          <span class="tool-desc">タップのズレを「何拍分」かで診断。裏拍にも挑戦！</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">試してみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/pitch-discrimination/" target="_blank" rel="noopener">
+          <span class="tool-icon">🎧</span>
+          <span class="tool-name">音感チェック</span>
+          <span class="tool-desc">2つの音を聞き比べて相対音感をテスト</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">試してみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/absolute-pitch/" target="_blank" rel="noopener">
+          <span class="tool-icon">🎹</span>
+          <span class="tool-name">絶対音感チェック</span>
+          <span class="tool-desc">単音を聞いて音名を当てられるか挑戦</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">試してみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/larynx-atlas/" target="_blank" rel="noopener">
+          <span class="tool-icon">📚</span>
+          <span class="tool-name">喉頭筋図鑑（調整中）</span>
+          <span class="tool-desc">声帯を開く・閉じる・伸ばす筋肉はどこ？名前を選ぶと解剖図に色がつきます</span>
+          <span class="tool-price free">無料</span>
+          <span class="tool-go">見てみる →</span>
+        </a>
+        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/voice-check/" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'voice_check'})">
+          <span class="tool-icon">📋</span>
+          <span class="tool-name">ボイスカルテ</span>
+          <span class="tool-desc">お手本に合わせて歌った録音を、ρが聞いてカルテにまとめます。音域・換声ポイント・発声タイプ・おすすめ練習がわかります</span>
+          <span class="tool-price paid">録音・送信は無料／カルテ¥500</span>
+          <span class="tool-go">くわしく見る →</span>
+        </a>
+      </div>
+      <p class="tools-note">登録不要ですぐ試せます（ボイスカルテのみ¥500）</p>
+    </div>
+
+    <div class="note-read" id="note-read">
+      <span class="nr-eyebrow">📖 まず読んでみる</span>
+      <h4>レッスンの前に、考え方だけ先に知りたい方へ</h4>
+      <p class="nr-lead">ρがnoteに書いている記事から、はじめて読むのにおすすめの3本です。</p>
+      <div class="nr-list">
+        <a class="nr-item" href="https://note.com/row_row_rho/n/n6cf1714d2349" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_taikendan'})">
+          <span class="nr-kind">体験談（無料）</span>
+          <span class="nr-title">高音を張り上げ続けていた僕が、地声と裏声がつながって喉のしんどさが消えるまで</span>
+          <span class="nr-go">読んでみる →</span>
+        </a>
+        <a class="nr-item" href="https://note.com/row_row_rho/n/na7645b64f831" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_seitai'})">
+          <span class="nr-kind">連載｜声のしくみ</span>
+          <span class="nr-title">【ボイトレ教科書①】声帯のつくり — 声はどうやって生まれるのか</span>
+          <span class="nr-go">読んでみる →</span>
+        </a>
+        <a class="nr-item" href="https://note.com/row_row_rho/n/n685f66cac7ad" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_mix'})">
+          <span class="nr-kind">連載⑦｜一部有料（¥300）</span>
+          <span class="nr-title">【ボイトレ基礎⑦】ミックスボイスの正体は、2つの筋肉の「配分」だった</span>
+          <span class="nr-go">読んでみる →</span>
+        </a>
+      </div>
+      <a class="nr-all" href="https://note.com/row_row_rho" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_all'})">連載「歌い手のための実践ボイトレ」をすべて見る →</a>
+    </div>
+
   </div>
 </section>
 
