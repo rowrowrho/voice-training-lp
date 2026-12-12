@@ -362,6 +362,11 @@
   #about{padding-top:20px;}
   #about .trainer{margin-top:0;}
   .tools-sec .range-tools{margin-top:0;}
+  .more-link-sec{padding-top:20px;}
+  .more-link-card{max-width:760px; margin:0 auto; background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:30px 24px; text-align:center; box-shadow:var(--shadow);}
+  .more-link-card h3{font-size:19px; color:var(--navy); margin-top:12px;}
+  .more-link-card p{font-size:13.5px; color:var(--text-dim); margin-top:8px; line-height:1.9;}
+  .more-link-btns{display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:18px;}
   /* ---------- trainer profile ---------- */
   .trainer{
     max-width:760px; margin:44px auto 0; background:var(--paper); border:1px solid var(--line);
@@ -466,8 +471,8 @@
   <div class="nav-inner">
     <div class="brand">RHO ボイトレ</div>
     <div class="nav-btns">
-      <a class="nav-jump" href="#voice-tools" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'tools'})">🎤 人気ツール</a>
-      <a class="nav-jump" href="#note-read" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'articles'})">📖 記事紹介</a>
+      <a class="nav-jump" href="more/#voice-tools" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'tools'})">🎤 人気ツール</a>
+      <a class="nav-jump" href="more/#note-read" onclick="if(window.gtag)gtag('event','nav_click',{link_name:'articles'})">📖 記事紹介</a>
       <a class="btn-cta" href="consult/" data-consult="cta_nav">
         <svg class="plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
         無料相談＆体験
@@ -859,102 +864,20 @@
       <details class="faq-item"><summary>オンラインでもできますか？</summary><p>はい、可能です。ビデオ通話でのレッスンにも対応しています。</p></details>
     </div>
   </div>
-</section>
-
-<!-- ============ 人気ツール・記事紹介 ============ -->
-<section class="tools-sec" id="tools">
+</<!-- ============ 人気ツール・記事紹介（まとめページへ） ============ -->
+<section class="more-link-sec" id="tools">
   <div class="wrap reveal">
-    <div class="range-tools" id="voice-tools">
-      <span class="tools-eyebrow">✨ RHOボイトレの人気ツール</span>
-      <h4>まずは自分の声を測ってみる</h4>
-      <p>ブラウザ上ですぐ試せる声診断ツール<br>(テスト版)</p>
-      <div class="btn-row">
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/key-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'key_finder'})">
-          <span class="tool-icon">🎼</span>
-          <span class="tool-name">最適キー探し</span>
-          <span class="tool-desc">自分の音域と曲の音域を入れると、歌いやすいキー（±何半音）がわかります。鍵盤で地声域・換声点・裏声域も見られます</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/song-finder/?utm_source=voice_training&utm_medium=tools" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'song_finder'})">
-          <span class="tool-icon">🔍</span>
-          <span class="tool-name">歌える曲さがし🆕</span>
-          <span class="tool-desc">自分の音域を入れると、原曲キーや＋1・−2などにしたときに歌える曲がわかります。音域診断の結果は自動で入ります</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">探してみる →</span>
-        </a>
-        <a class="range-btn" href="https://x.gd/d9cn6" target="_blank" rel="noopener">
-          <span class="tool-icon">🎤</span>
-          <span class="tool-name">音域診断</span>
-          <span class="tool-desc">リアルタイムで自分の音域をチェック</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/rhythm_check/" target="_blank" rel="noopener">
-          <span class="tool-icon">🥁</span>
-          <span class="tool-name">リズムキープチャレンジ</span>
-          <span class="tool-desc">タップのズレを「何拍分」かで診断。裏拍にも挑戦！</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/pitch-discrimination/" target="_blank" rel="noopener">
-          <span class="tool-icon">🎧</span>
-          <span class="tool-name">音感チェック</span>
-          <span class="tool-desc">2つの音を聞き比べて相対音感をテスト</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/absolute-pitch/" target="_blank" rel="noopener">
-          <span class="tool-icon">🎹</span>
-          <span class="tool-name">絶対音感チェック</span>
-          <span class="tool-desc">単音を聞いて音名を当てられるか挑戦</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">試してみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/larynx-atlas/" target="_blank" rel="noopener">
-          <span class="tool-icon">📚</span>
-          <span class="tool-name">喉頭筋図鑑（調整中）</span>
-          <span class="tool-desc">声帯を開く・閉じる・伸ばす筋肉はどこ？名前を選ぶと解剖図に色がつきます</span>
-          <span class="tool-price free">無料</span>
-          <span class="tool-go">見てみる →</span>
-        </a>
-        <a class="range-btn" href="https://rowrowrho.github.io/voice-training-lp/voice-check/" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tool_click',{tool_name:'voice_check'})">
-          <span class="tool-icon">📋</span>
-          <span class="tool-name">ボイスカルテ</span>
-          <span class="tool-desc">お手本に合わせて歌った録音を、ρが聞いてカルテにまとめます。音域・換声ポイント・発声タイプ・おすすめ練習がわかります</span>
-          <span class="tool-price paid">録音・送信は無料／カルテ¥500</span>
-          <span class="tool-go">くわしく見る →</span>
-        </a>
+    <div class="more-link-card">
+      <span class="eyebrow-pill">✨ 無料で試せる・読める</span>
+      <h3>人気ツール・記事紹介</h3>
+      <p>音域診断やリズムチャレンジなどの声のツールと、ρがnoteに書いているおすすめ記事をまとめています。</p>
+      <div class="more-link-btns">
+        <a class="nav-jump" href="more/#voice-tools" onclick="if(window.gtag)gtag('event','more_click',{link_name:'lp_card_tools'})">🎤 人気ツールを見る</a>
+        <a class="nav-jump" href="more/#note-read" onclick="if(window.gtag)gtag('event','more_click',{link_name:'lp_card_articles'})">📖 記事紹介を見る</a>
       </div>
-      <p class="tools-note">登録不要ですぐ試せます（ボイスカルテのみ¥500）</p>
     </div>
-
-    <div class="note-read" id="note-read">
-      <span class="nr-eyebrow">📖 まず読んでみる</span>
-      <h4>レッスンの前に、考え方だけ先に知りたい方へ</h4>
-      <p class="nr-lead">ρがnoteに書いている記事から、はじめて読むのにおすすめの3本です。</p>
-      <div class="nr-list">
-        <a class="nr-item" href="https://note.com/row_row_rho/n/n6cf1714d2349" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_taikendan'})">
-          <span class="nr-kind">体験談（無料）</span>
-          <span class="nr-title">高音を張り上げ続けていた僕が、地声と裏声がつながって喉のしんどさが消えるまで</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-        <a class="nr-item" href="https://note.com/row_row_rho/n/na7645b64f831" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_seitai'})">
-          <span class="nr-kind">連載｜声のしくみ</span>
-          <span class="nr-title">【ボイトレ教科書①】声帯のつくり — 声はどうやって生まれるのか</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-        <a class="nr-item" href="https://note.com/row_row_rho/n/n685f66cac7ad" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_mix'})">
-          <span class="nr-kind">連載⑦｜一部有料（¥300）</span>
-          <span class="nr-title">【ボイトレ基礎⑦】ミックスボイスの正体は、2つの筋肉の「配分」だった</span>
-          <span class="nr-go">読んでみる →</span>
-        </a>
-      </div>
-      <a class="nr-all" href="https://note.com/row_row_rho" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','note_click',{link_name:'lp_card_all'})">連載「歌い手のための実践ボイトレ」をすべて見る →</a>
-    </div>
-
   </div>
-</section>
+</section></section>
 
 <!-- ============ CLOSING PHOTO CTA ============ -->
 <section>
