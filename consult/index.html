@@ -146,7 +146,7 @@
       <div class="opts" role="radiogroup" aria-labelledby="lb-kind">
         <!-- value はGAS側の判定（「体験」を含むか）と合わせるため、以前と同じ文字にしている -->
         <label class="opt-card"><input type="radio" name="kind" value="無料相談＆体験（30分）" checked><span><b>無料相談＆体験（30分・0円）</b><small>相談だけ・体験だけ・両方、どれでもOK。無理に歌う必要はありません。<br>対面の場合のみ、スタジオ代など1,500円</small></span></label>
-        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small><span class="sale-line dec-sale">🎄12月中のレッスンは12%OFFで4,400円（対面のスタジオ代1,500円は割引なし）</span>オンライン：銀行振込（レッスン開始の1時間前まで）／対面：当日スタジオでお支払い</small></span></label>
+        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small><span class="sale-line dec-sale">🎄12月中のレッスンは12%OFFで4,400円（対面のスタジオ代1,500円は割引なし）</span>オンライン：銀行振込（レッスン開始の1時間前まで）／対面：当日、現地でお支払い</small></span></label>
       </div>
       <div class="err">レッスンを選んでください</div>
     </div>
@@ -166,10 +166,15 @@
       <a href="../zoom-guide/" target="_blank" rel="noopener" data-track="con_zoom_guide">Zoomの準備と、歌うための音の設定はこちら</a>
     </div>
     <div class="notice info" id="wayFace" hidden>
-      <b>対面はEYS音楽教室 栄スタジオで行います。</b><br>
+      <b>対面は、特にご希望がなければEYS音楽教室 栄スタジオで行います。</b><br>
       〒460-0003 名古屋市中区錦三丁目24-24 錦324ビル5階<br>
       ※スタジオの空きを確認してから、予約確定のメールをお送りします。確定のメールが届くまでは、まだ予約は確定していません。<br>
       <a href="https://goo.gl/maps/xLmcDfDNG351ZUjr7" target="_blank" rel="noopener" data-track="con_studio_map">地図を見る</a>
+    </div>
+    <div class="q" id="q-area" hidden>
+      <label for="area">ほかの場所のご希望<span class="opt">任意</span></label>
+      <input type="text" id="area" name="area" maxlength="80" placeholder="例）長久手周辺" aria-describedby="areaHint">
+      <div class="hint" id="areaHint">栄スタジオでよければ、空欄のままでOKです。名古屋・栄／長久手周辺でご相談いただけます。場所はメールで相談して決めます。</div>
     </div>
     <div class="notice soft" id="lessonFlow" hidden>
       <b>通常レッスンの流れ</b>：このフォームで申し込む → 予約確定のメールが届く（日時・料金・お支払い方法） → レッスン当日<br><span id="bankNote" hidden>オンラインの方には、予約確定のメールで振込先をお知らせします。レッスン開始の1時間前までにお振込が確認できない場合は、キャンセル扱いになります。</span>
@@ -462,6 +467,7 @@
     var kind = val('kind'), way = val('way');
     $('#wayOnline').hidden = way !== 'オンライン';
     $('#wayFace').hidden = way !== '対面';
+    $('#q-area').hidden = way !== '対面';
     $('#lessonFlow').hidden = isTrial(kind) || !kind;
     $('#bankNote').hidden = isTrial(kind) || way !== 'オンライン';
   }
@@ -509,7 +515,8 @@
   function collect() {
     return {
       topic: '', song: '', scene: '', date: '', exp: val('exp'), url: '', goal: '',
-      kind: val('kind'), hope: '', way: val('way'), area: '',
+      kind: val('kind'), hope: '', way: val('way'),
+      area: val('way') === '対面' ? $('#area').value.trim() : '',   // 対面で、栄スタジオ以外を希望するときだけ入る
       slot: slots(), name: $('#name').value.trim(), contact: $('#contact').value.trim(),
       how: $('#how').value, source: source()
     };
@@ -517,7 +524,7 @@
   function summary(d) {
     var L = [];
     var add = function (k, v) { if (v) L.push('【' + k + '】' + v); };
-    add('レッスンの種類', d.kind); add('希望の形式', d.way); add('希望の日にちと時間', d.slot);
+    add('レッスンの種類', d.kind); add('希望の形式', d.way); add('対面の場所の希望', d.area); add('希望の日にちと時間', d.slot);
     add('ボイトレの経験', d.exp); add('呼ばれたい名前', d.name); add('連絡先', d.contact);
     add('知った場所', d.how); add('流入元', d.source);
     return L.join('\n');

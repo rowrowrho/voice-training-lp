@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オンラインレッスンのZoom準備と音の設定｜RHOボイトレ</title>
+<meta name="description" content="RHOボイトレのオンラインレッスンを受ける方へ。Zoomアプリの準備、歌うための音の設定（オリジナルサウンド）、当日の流れをまとめています。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173A5E">
+<link rel="icon" type="image/png" sizes="96x96" href="../images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<!-- Google tag (GA4): ボイトレLPと同じ計測ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ME8HE69PX8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ME8HE69PX8');
+</script>
+<style>
+  :root{
+    --navy:#173A5E; --navy-2:#0F2A46; --blue:#2E76B6; --sky:#EAF2FB; --bg:#F5F8FC; --paper:#FFFFFF;
+    --text:#2B3A4A; --text-dim:#56687B; --line:#D5DFEA;
+    --amber:#F5B84E; --amber-bg:#FDF3E1; --amber-ink:#8A5A00;
+    --data:#17A98D; --data-2:#0E7F69; --data-bg:#E7F7F3;
+    --sans:"Zen Kaku Gothic New", sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  body{background:var(--bg); color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.8; -webkit-font-smoothing:antialiased;}
+  a{color:inherit; text-decoration:none;}
+  h1,h2,h3{color:var(--navy); font-weight:900; line-height:1.5; text-wrap:balance;}
+  .wrap{max-width:640px; margin:0 auto; padding:0 16px;}
+  header.nav{background:var(--paper); border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 16px; max-width:640px; margin:0 auto;}
+  .brand{font-weight:900; color:var(--navy);}
+  .back{font-size:13.5px; font-weight:700; color:var(--blue); padding:9px 0;}
+  .hero{background:linear-gradient(160deg,var(--navy),var(--navy-2)); color:#fff; padding:26px 0 24px;}
+  .hero h1{font-size:24px; color:#fff;}
+  .hero p{margin-top:8px; color:#D6E2EE;}
+  main.wrap{display:flex; flex-direction:column; gap:16px; padding-block:20px;}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:20px 18px;}
+  .step-no{display:inline-block; font-size:12.5px; font-weight:900; color:#fff; background:var(--blue); border-radius:99px; padding:1px 12px; margin-bottom:6px;}
+  h2{font-size:20px;}
+  h3{font-size:16px; margin:18px 0 6px;}
+  .lead{margin-top:8px;}
+  ul.dots, ol.steps{padding-left:1.5em; margin-top:8px;}
+  ul.dots li, ol.steps li{margin-bottom:6px;}
+  .ui{font-weight:700; color:var(--navy); background:var(--sky); border:1px solid var(--line); border-radius:6px; padding:1px 6px;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border-radius:12px; border:1.5px solid var(--navy); color:var(--navy); background:#fff; font-weight:900; margin-top:8px;}
+  .btn.main{background:var(--navy); color:#fff;}
+  .notice{border-radius:12px; padding:12px 14px; font-size:14.5px; line-height:1.75; margin-top:14px;}
+  .notice.info{background:var(--amber-bg); color:var(--amber-ink); border:1.5px solid var(--amber);}
+  .notice.soft{background:var(--sky); color:var(--navy); border:1px solid var(--line);}
+  .tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px;}
+  .tab{font-family:inherit; font-size:15px; font-weight:900; min-height:48px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--navy); cursor:pointer;}
+  .tab[aria-selected="true"]{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .fine{font-size:13.5px; color:var(--text-dim); margin-top:12px;}
+  .flow{list-style:none; margin-top:12px; display:flex; flex-direction:column; gap:12px;}
+  .flow li{display:flex; gap:12px; align-items:flex-start;}
+  .flow .n{flex:none; width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center;}
+  .flow small{display:block; font-size:13.5px; color:var(--text-dim); line-height:1.7;}
+  .flow .brk{background:var(--amber-bg); border-radius:12px; padding:10px; margin:0 -10px;}
+  .check{margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+  .check label{display:flex; align-items:center; gap:10px; min-height:48px; border:1.5px solid var(--line); border-radius:12px; padding:8px 12px; cursor:pointer;}
+  .check input{width:22px; height:22px; flex:none; accent-color:var(--navy);}
+  .end{text-align:center;}
+  footer{text-align:center; font-size:12.5px; color:var(--text-dim); padding:6px 0 28px;}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../">RHOボイトレ</a>
+    <a class="back" href="../consult/">申し込みフォームへ →</a>
+  </div>
+</header>
+<div class="hero">
+  <div class="wrap">
+    <h1>オンラインレッスンの<br>Zoom準備と音の設定</h1>
+    <p>レッスンの前に、一度だけ準備をお願いします。分からないところは、当日一緒に確認するので大丈夫です。</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="card">
+    <span class="step-no">STEP 1</span>
+    <h2>Zoomのアプリを入れる</h2>
+    <p class="lead">歌うための音の設定をするので、ブラウザではなく<b>アプリでの参加</b>をお願いします。</p>
+    <ul class="dots">
+      <li>スマホ：App Store／Google Playで「Zoom」と検索して入れる</li>
+      <li>パソコン：Zoomの公式サイトからダウンロードする</li>
+      <li>アカウントを作らなくても参加できます</li>
+    </ul>
+    <a class="btn" href="https://zoom.us/download" target="_blank" rel="noopener" data-track="zg_download">Zoom公式のダウンロードページを開く</a>
+    <h3>あると安心なもの</h3>
+    <ul class="dots">
+      <li>イヤホンかヘッドホン</li>
+      <li>声を出しても大丈夫な場所</li>
+      <li>スマホの方は、立てて置けるスタンドや台</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <span class="step-no">STEP 2</span>
+    <h2>歌うための音の設定</h2>
+    <p class="lead">Zoomは話し声を聞きやすくするため、伸ばした声や高い声を雑音として小さくしてしまうことがあります。<b>「オリジナルサウンド」</b>をオンにすると、声が自然に近い形で届きやすくなります。</p>
+    <div class="tabs" role="tablist" aria-label="使う機器">
+      <button type="button" class="tab" role="tab" id="t-phone" aria-controls="p-phone" aria-selected="true">スマホ</button>
+      <button type="button" class="tab" role="tab" id="t-pc" aria-controls="p-pc" aria-selected="false" tabindex="-1">パソコン</button>
+    </div>
+    <div role="tabpanel" id="p-phone" aria-labelledby="t-phone">
+      <h3>レッスンの前に</h3>
+      <ol class="steps">
+        <li>Zoomアプリを開いて、<span class="ui">設定</span>をタップ</li>
+        <li><span class="ui">ミーティング</span>をタップ</li>
+        <li><span class="ui">オリジナルサウンドを使用</span>をオンにする</li>
+      </ol>
+      <h3>レッスンに入ったら</h3>
+      <ol class="steps">
+        <li>画面の<span class="ui">詳細（…）</span>をタップ</li>
+        <li><span class="ui">オリジナルサウンドを有効化</span>をタップ</li>
+      </ol>
+    </div>
+    <div role="tabpanel" id="p-pc" aria-labelledby="t-pc" hidden>
+      <h3>レッスンの前に</h3>
+      <ol class="steps">
+        <li>Zoomアプリの<span class="ui">設定</span>（歯車のマーク）を開く</li>
+        <li><span class="ui">オーディオ</span>を開く</li>
+        <li><span class="ui">マイクモード</span>で<span class="ui">ミュージシャン向けオリジナルサウンド</span>を選ぶ</li>
+      </ol>
+      <h3>レッスンに入ったら</h3>
+      <ol class="steps">
+        <li>マイクのボタンの横にある<span class="ui">∧</span>をクリック</li>
+        <li><span class="ui">ミュージシャン向けオリジナルサウンド</span>にチェックが付いているか確認する</li>
+      </ol>
+    </div>
+    <div class="notice info"><b>イヤホンかヘッドホンを使ってください。</b><br>この設定では、スピーカーの音がマイクに戻って、声が二重に聞こえることがあります。</div>
+    <p class="fine">※Zoomのバージョンによって、ボタンの名前や場所が少し違うことがあります。見つからないときは、レッスンの最初に一緒に設定しましょう。</p>
+  </section>
+
+  <section class="card">
+    <span class="step-no">STEP 3</span>
+    <h2>当日の流れ</h2>
+    <ol class="flow">
+      <li><span class="n">1</span><div>日時が決まったら、メールで<b>その回専用のZoomリンク</b>が届きます<small>リンクはほかの人に教えないでください。</small></div></li>
+      <li><span class="n">2</span><div>開始の5分前くらいに、リンクを開いて入ります<small>名前は、フォームに書いた「呼ばれたい名前」にしてください。</small></div></li>
+      <li><span class="n">3</span><div>待機画面が出たら、そのままお待ちください<small>講師が入室を許可するとつながります。</small></div></li>
+      <li><span class="n">4</span><div>声が聞こえるか、音の設定ができているかを一緒に確認して始めます</div></li>
+      <li class="brk"><span class="n" aria-hidden="true">休</span><div><b>60分の通常レッスンの方へ</b><br>40分ごろに一度、Zoomの通話が切れます<small>Zoomの時間制限によるものです。少し休憩をはさんで、<b>同じリンクから入り直して</b>ください。30分の無料相談＆体験では切れません。</small></div></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>準備チェック</h2>
+    <div class="check">
+      <label><input type="checkbox"><span>Zoomのアプリを入れた</span></label>
+      <label><input type="checkbox"><span>オリジナルサウンドをオンにした</span></label>
+      <label><input type="checkbox"><span>イヤホンかヘッドホンを用意した</span></label>
+      <label><input type="checkbox"><span>声を出せる場所を決めた</span></label>
+      <label><input type="checkbox"><span>Zoomリンクのメールが届いている</span></label>
+    </div>
+    <div class="notice soft" id="ready" aria-live="polite">あと5つです</div>
+  </section>
+
+  <div class="end">
+    <p>分からないことがあれば、届いたメールに返信してください。</p>
+    <a class="btn main" href="../consult/" data-track="zg_consult">レッスンの申し込みフォームへ</a>
+  </div>
+</main>
+<footer>© RHOボイトレ</footer>
+
+<script>
+(function () {
+  'use strict';
+  var track = function (n) { try { if (typeof gtag === 'function') gtag('event', n); } catch (e) {} };
+  document.querySelectorAll('a[data-track]').forEach(function (a) {
+    a.addEventListener('click', function () { track(a.dataset.track); });
+  });
+  // スマホ／パソコンの切りかえ（パソコンで開いたときは、最初からパソコンを表示）
+  var tabs = [document.getElementById('t-phone'), document.getElementById('t-pc')];
+  function show(i, focus) {
+    tabs.forEach(function (t, k) {
+      t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      t.tabIndex = k === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = k !== i;
+    });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(i); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(1 - i, true); }
+    });
+  });
+  if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) show(1);
+  // 準備チェック
+  var boxes = document.querySelectorAll('.check input');
+  function count() {
+    var left = Array.prototype.filter.call(boxes, function (b) { return !b.checked; }).length;
+    document.getElementById('ready').textContent = left ? 'あと' + left + 'つです' : '準備OKです！当日お待ちしています。';
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', count); });
+  count();
+})();
+</script>
+</body>
+</html>
