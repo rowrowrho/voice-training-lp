@@ -529,12 +529,13 @@
   .cmp th,.cmp td{padding:14px 12px; text-align:center; border-top:1px solid var(--line); font-weight:500;}
   .cmp thead th{border-top:0; font-weight:700; color:var(--navy);}
   .cmp tbody th{font-size:13.5px; font-weight:700; color:var(--text-dim); text-align:left; white-space:nowrap;}
-  .cmp .me{background:var(--sky); font-weight:700; color:var(--navy);}
+  .cmp .me th,.cmp .me td{background:var(--sky); font-weight:700; color:var(--navy);}
   .cmp small{display:block; font-size:12.5px; font-weight:500; color:var(--text-dim);}
   .cmp .nb{white-space:nowrap;}
   .cmp-note{max-width:760px; margin:14px auto 0; font-size:13px; line-height:1.8; color:var(--text-dim);}
   .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
-  @media (max-width:600px){ .cmp{font-size:14px;} .cmp th,.cmp td{padding:12px 6px;} .cmp tbody th{font-size:12.5px; padding-left:10px;} }
+  .cmp th,.cmp td{word-break:keep-all;}
+  @media (max-width:600px){ .cmp{table-layout:fixed; font-size:13.5px;} .cmp th,.cmp td{padding:12px 3px;} .cmp th:first-child{width:27%; padding-left:8px;} .cmp th:nth-child(2){width:19%;} .cmp tbody th{font-size:12.5px; white-space:normal;} }
   .way-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:760px; margin:32px auto 0;}
   .way-card{background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:22px;}
   .way-card h3{font-size:17px; color:var(--navy); margin-bottom:10px;}
@@ -1020,14 +1021,17 @@
     <h2 class="section-title">名古屋のボイトレ教室と、料金のめやす</h2>
     <p class="sec-lead">教室によって1回の時間が違うので、「60分あたり」にそろえて比べました。</p>
     <table class="cmp">
-      <thead><tr><th scope="col"><span class="vh">項目</span></th><th scope="col"><span class="nb">名古屋の</span><wbr><span class="nb">音楽教室</span><small>5校・個人</small></th><th scope="col" class="me">RHOボイトレ<small>通常料金</small></th></tr></thead>
+      <thead><tr><th scope="col">教室</th><th scope="col">1回の<wbr>時間</th><th scope="col">1回の<wbr>料金</th><th scope="col">60分<wbr>あたり</th></tr></thead>
       <tbody>
-        <tr><th scope="row">1回の時間</th><td>30〜55分</td><td class="me">60分</td></tr>
-        <tr><th scope="row">1回の料金</th><td><span class="nb">約4,400〜</span><wbr><span class="nb">7,200円</span></td><td class="me"><span class="nb">5,000円</span><small>対面も同じ</small></td></tr>
-        <tr><th scope="row">60分あたり</th><td><span class="nb">約5,900〜</span><wbr><span class="nb">9,200円</span></td><td class="me"><span class="nb">5,000円</span></td></tr>
+        <tr class="me"><th scope="row"><span class="nb">RHO</span><wbr><span class="nb">ボイトレ</span><small>通常料金</small></th><td>60分</td><td><span class="nb">5,000円</span></td><td><span class="nb">5,000円</span></td></tr>
+        <tr><th scope="row"><span class="nb">スクールA</span></th><td>45分</td><td><span class="nb">約4,400〜</span><wbr><span class="nb">5,500円</span></td><td><span class="nb">約5,900〜</span><wbr><span class="nb">7,300円</span></td></tr>
+        <tr><th scope="row"><span class="nb">スクールB</span></th><td>55分</td><td><span class="nb">約5,800〜</span><wbr><span class="nb">6,200円</span></td><td><span class="nb">約6,400〜</span><wbr><span class="nb">6,800円</span></td></tr>
+        <tr><th scope="row"><span class="nb">スクールC</span></th><td>50分</td><td><span class="nb">約6,300〜</span><wbr><span class="nb">7,200円</span></td><td><span class="nb">約7,600〜</span><wbr><span class="nb">8,600円</span></td></tr>
+        <tr><th scope="row"><span class="nb">スクールD</span></th><td>30分</td><td><span class="nb">約4,400円</span></td><td><span class="nb">約8,800円</span></td></tr>
+        <tr><th scope="row"><span class="nb">スクールE</span></th><td>30分</td><td><span class="nb">約4,600</span><wbr><span class="nb">円〜</span></td><td><span class="nb">約9,200</span><wbr><span class="nb">円〜</span></td></tr>
       </tbody>
     </table>
-    <p class="cmp-note">※2026年12月16日、公式サイトに料金と時間の記載がある名古屋市内の5校を当サイトで調べました。大人向け個人レッスン（月2〜4回）の月謝を、回数と時間で割ったものです。税込の記載がある教室は税込の金額で計算しています。入会金や施設費が別にかかる教室、キャンペーン中の教室もあります。最新の料金は各教室でご確認ください。<br>※教室には、専用の設備や、講師・コースの多さなどの良さがあります。料金だけでなく、自分に合うかどうかで選んでください。</p>
+    <p class="cmp-note">※2026年12月16日、公式サイトに料金と時間の記載がある名古屋市内の5校（スクールA〜E）を当サイトで調べました。大人向け個人レッスン（月2〜4回）の月謝を、回数と時間で割ったものです。税込の記載がある教室は税込の金額で計算しています。入会金や施設費が別にかかる教室、キャンペーン中の教室もあります。最新の料金は各教室でご確認ください。<br>※教室には、専用の設備や、講師・コースの多さなどの良さがあります。料金だけでなく、自分に合うかどうかで選んでください。</p>
   </div>
 </section>
 
