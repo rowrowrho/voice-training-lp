@@ -89,11 +89,13 @@
   .day .ds{font-size:11px; font-weight:900; line-height:1.2;}
   .day.ok{border-color:var(--data); background:var(--data-bg);} .day.ok .ds{color:var(--data-2);}
   .day.full{background:var(--off); border-color:var(--off); color:var(--off-ink); cursor:default;}
+  .day.soon{background:var(--amber-bg); border-color:var(--amber); color:var(--amber-ink); cursor:default;} .day.soon .ds{font-size:10px;}
   .day.past{background:transparent; border-color:transparent; color:var(--off-ink); cursor:default;}
   .day.sel{background:var(--navy); border-color:var(--navy); color:#fff;} .day.sel .ds{color:#fff;}
   .day.blank{visibility:hidden;}
   .legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--text-dim);}
-  .legend b{font-weight:900; color:var(--data-2);} .legend b.x{color:var(--off-ink);}
+  .legend b{font-weight:900; color:var(--data-2);} .legend b.x{color:var(--off-ink);} .legend b.y{color:var(--amber-ink);}
+  .eys-line{display:inline-block; margin-top:2px; font-weight:700; color:var(--amber-ink);}
   .cal-state{padding:18px 8px; text-align:center; font-size:14px; color:var(--text-dim);}
   .cal-state .notice{text-align:left;}
   .retry{margin-top:10px; min-height:44px; padding:6px 16px; border-radius:10px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:900; font-size:14px; cursor:pointer;}
@@ -146,7 +148,7 @@
       <div class="opts" role="radiogroup" aria-labelledby="lb-kind">
         <!-- value はGAS側の判定（「体験」を含むか）と合わせるため、以前と同じ文字にしている -->
         <label class="opt-card"><input type="radio" name="kind" value="無料相談＆体験（30分）" checked><span><b>無料相談＆体験（30分・0円）</b><small>相談だけ・体験だけ・両方、どれでもOK。無理に歌う必要はありません。<br>対面の場合のみ、スタジオ代など1,500円</small></span></label>
-        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small><span class="sale-line dec-sale">🎄12月中のレッスンは12%OFFで4,400円（オンライン・対面どちらも）</span>オンラインも対面も同じ料金です（対面はスタジオ代込み）。<br>オンライン：銀行振込（レッスン開始の1時間前まで）／対面：当日、現地でお支払い</small></span></label>
+        <label class="opt-card"><input type="radio" name="kind" value="通常レッスン（60分）"><span><b>通常レッスン（60分・5,000円）</b><small><span class="sale-line dec-sale">🎄12月中のレッスンは12%OFFで4,400円（オンライン・対面どちらも）</span>オンラインも対面も同じ料金です（対面はスタジオ代込み）。<br><span class="eys-line">水・金のレッスンは直前予約のため特別料金：オンライン2,000円／対面3,500円</span><br>オンライン：銀行振込（レッスン開始の1時間前まで）／対面：当日、現地でお支払い</small></span></label>
       </div>
       <div class="err">レッスンを選んでください</div>
     </div>
@@ -183,7 +185,7 @@
     <legend><span class="step">2</span>希望の日時</legend>
     <div class="q" id="q-slot" data-req>
       <div class="lb" id="lb-slot">日にちと開始時刻<span class="req">必須</span></div>
-      <div class="hint" id="slotHint">空いている日をタップすると、選べる開始時刻が出ます。</div>
+      <div class="hint" id="slotHint">空いている日をタップすると、選べる開始時刻が出ます。<br>水・金のレッスンは、前日の22時〜当日の朝5時に受け付けます。</div>
 
       <div class="cal" id="cal" aria-labelledby="lb-slot">
         <div class="cal-state" id="calLoading">空き状況を読み込んでいます…</div>
@@ -199,7 +201,7 @@
             <button type="button" class="cal-nav" id="nextM" aria-label="次の月">次 ›</button>
           </div>
           <div class="cal-grid" id="calGrid" role="grid"></div>
-          <div class="legend"><span><b>空</b>＝空きあり</span><span><b class="x">満</b>＝空きなし・受付していない日</span></div>
+          <div class="legend"><span><b>空</b>＝空きあり</span><span><b class="x">満</b>＝空きなし・受付していない日</span><span><b class="y">22時〜</b>＝前日の22時から受付（水・金）</span></div>
         </div>
       </div>
 
@@ -210,6 +212,7 @@
       </div>
 
       <div class="picked" id="picked" hidden aria-live="polite"><span>選んだ日時</span><b id="pickedText"></b></div>
+      <div class="notice info" id="eysPrice" hidden></div>
       <div class="notice bad" id="slotLost" hidden role="alert"></div>
 
       <label class="opt-card" style="min-height:44px"><input type="checkbox" id="slotTbd" name="slotTbd"><span>まだ決められないので、ご連絡のあとに相談したい</span></label>
@@ -290,12 +293,17 @@
   // 予約できない時間は、GAS（ENDPOINT?busy=1）がGoogleカレンダー＋受付不可タブから作って返す。
   // 予定の前後にあける時間（EYS：前1時間・後2時間／それ以外：前後1時間）もGAS側で足してある。
   var BUSY_URL = ENDPOINT + '?busy=1';
-  var WORK_START_MIN = 10 * 60, WORK_END_MIN = 22 * 60;  // 稼働時間 10:00〜22:00（レッスンが収まる時間だけ）
+  var WORK_START_MIN = 12 * 60, WORK_END_MIN = 22 * 60;  // 稼働時間 12:00〜22:00（レッスンが収まる時間だけ）
   var FACE_LAST_START_HOUR = 21;                          // 対面は21時以降に始まるレッスンを受け付けない
   var STEP_MIN = 30;                                      // 開始時刻の刻み
   var DAYS_AHEAD = 60;                                    // 何日先まで選べるか
   var MIN_LEAD_MIN = 0;                                   // 今から何分後以降を選べるか（0＝今より後ならOK）
   var SAME_DAY_OK = false;                                // false＝今日のレッスンは受け付けない（明日から選べる）
+  // 水・金（EYSのレッスン日）は、EYSの時間が前日22時に決まるので、そのあとだけ受け付ける
+  var EYS_DAYS = [3, 5];                                  // 0=日 … 3=水, 5=金
+  var EYS_OPEN_HOUR = 22;                                 // 前日のこの時刻から受付
+  var EYS_CLOSE_HOUR = 5;                                 // 当日のこの時刻まで受付
+  var EYS_DAY_PRICE = { online: 2000, face: 3500 };       // 水・金の通常レッスン（直前予約の特別料金。12月の割引とは併用しない）
 
   var W = ['日', '月', '火', '水', '木', '金', '土'];
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -332,7 +340,7 @@
     if (startMin < WORK_START_MIN || startMin + kindLen > WORK_END_MIN) return false;
     if (way === '対面' && start.getHours() >= FACE_LAST_START_HOUR) return false;
     if (start.getTime() < Date.now() + MIN_LEAD_MIN * 60000) return false;
-    if (start < firstDay()) return false;
+    if (!dayBookable(start)) return false;
     var s0 = start.getTime(), e0 = s0 + kindLen * 60000;
     for (var i = 0; i < busy.length; i++) { if (s0 < busy[i].e && e0 > busy[i].s) return false; }
     return true;
@@ -346,6 +354,20 @@
   }
   function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
   function firstDay() { var t = today0(); if (!SAME_DAY_OK) t.setDate(t.getDate() + 1); return t; }
+  function day0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function isEysDay(d) { return EYS_DAYS.indexOf(d.getDay()) >= 0; }
+  // 水・金の受付期間 [前日22時, 当日5時)
+  function eysWindow(d) {
+    var z = day0(d);
+    return { open: new Date(z.getTime() - (24 - EYS_OPEN_HOUR) * 3600000), close: new Date(z.getTime() + EYS_CLOSE_HOUR * 3600000) };
+  }
+  // その日のレッスンを、いま申し込めるか（時間の空きとは別の、日にちのルール）
+  function dayBookable(d) {
+    if (isEysDay(d)) { var w = eysWindow(d), n = Date.now(); return n >= w.open.getTime() && n < w.close.getTime(); }
+    return day0(d) >= firstDay();
+  }
+  // カレンダーで最初に見せる月の基準日
+  function firstShownDay() { var t = today0(); return dayBookable(t) ? t : firstDay(); }
   function lastDay() { var t = today0(); t.setDate(t.getDate() + DAYS_AHEAD); return t; }
   function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function dayOpen(day) {
@@ -355,7 +377,7 @@
 
   /* ===== カレンダー描画 ===== */
   var viewY, viewM, selDay = null, selStart = null;
-  (function () { var t = firstDay(); viewY = t.getFullYear(); viewM = t.getMonth(); })();
+  (function () { var t = firstShownDay(); viewY = t.getFullYear(); viewM = t.getMonth(); })();
 
   function renderCal() {
     if (!BUSY) return;
@@ -365,14 +387,16 @@
       var h = document.createElement('div'); h.className = 'cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''); h.textContent = w; h.setAttribute('role', 'columnheader'); grid.appendChild(h);
     });
     var first = new Date(viewY, viewM, 1), days = new Date(viewY, viewM + 1, 0).getDate();
-    var t0 = firstDay(), last = lastDay();
+    var t0 = today0(), last = lastDay();
     for (var b = 0; b < first.getDay(); b++) { var e = document.createElement('div'); e.className = 'day blank'; grid.appendChild(e); }
     for (var d = 1; d <= days; d++) {
       var day = new Date(viewY, viewM, d);
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'day';
       var label = (viewM + 1) + '月' + d + '日（' + W[day.getDay()] + '）';
       var status;
-      if (day < t0 || day > last) { status = 'past'; btn.disabled = true; btn.innerHTML = '<span class="dn">' + d + '</span><span class="ds">&nbsp;</span>'; btn.setAttribute('aria-label', label + ' 受付期間外'); }
+      var soon = isEysDay(day) && Date.now() < eysWindow(day).open.getTime();
+      if (day < t0 || day > last || (!soon && !dayBookable(day))) { status = 'past'; btn.disabled = true; btn.innerHTML = '<span class="dn">' + d + '</span><span class="ds">&nbsp;</span>'; btn.setAttribute('aria-label', label + ' 受付期間外'); }
+      else if (soon) { status = 'soon'; btn.disabled = true; btn.innerHTML = '<span class="dn">' + d + '</span><span class="ds">22時〜</span>'; btn.setAttribute('aria-label', label + ' 前日の22時から受付'); }
       else if (dayOpen(day)) { status = 'ok'; btn.innerHTML = '<span class="dn">' + d + '</span><span class="ds">空</span>'; btn.setAttribute('aria-label', label + ' 空きあり'); }
       else { status = 'full'; btn.disabled = true; btn.innerHTML = '<span class="dn">' + d + '</span><span class="ds">満</span>'; btn.setAttribute('aria-label', label + ' 空きなし'); }
       btn.classList.add(status);
@@ -381,7 +405,7 @@
       if (status === 'ok') btn.addEventListener('click', onDay);
       grid.appendChild(btn);
     }
-    var minM = new Date(t0.getFullYear(), t0.getMonth(), 1), maxM = new Date(last.getFullYear(), last.getMonth(), 1);
+    var f0 = firstShownDay(), minM = new Date(f0.getFullYear(), f0.getMonth(), 1), maxM = new Date(last.getFullYear(), last.getMonth(), 1);
     $('#prevM').disabled = new Date(viewY, viewM, 1) <= minM;
     $('#nextM').disabled = new Date(viewY, viewM, 1) >= maxM;
   }
@@ -426,6 +450,14 @@
       $('#pickedText').textContent = slotText(selStart) + '〜' + pad(e.getHours()) + ':' + pad(e.getMinutes());
       $('#picked').hidden = false;
     } else $('#picked').hidden = true;
+    var sp = specialPrice();
+    $('#eysPrice').hidden = !sp;
+    if (sp) $('#eysPrice').innerHTML = '<b>水・金の特別料金：' + sp.toLocaleString('ja-JP') + '円</b>（直前予約のため。12月の割引との併用はありません）';
+  }
+  // 水・金の通常レッスンなら特別料金（円）、それ以外は 0
+  function specialPrice() {
+    if (!selStart || isTrial(val('kind')) || !isEysDay(selStart)) return 0;
+    return val('way') === '対面' ? EYS_DAY_PRICE.face : EYS_DAY_PRICE.online;
   }
   // レッスン・形式を変えたとき：選んでいた日時がまだ使えるかを同じ判定で確かめる
   function revalidatePick(reason) {
@@ -516,13 +548,15 @@
       kind: val('kind'), hope: '', way: val('way'),
       area: val('way') === '対面' ? $('#area').value.trim() : '',   // 対面で、栄スタジオ以外を希望するときだけ入る
       slot: slots(), name: $('#name').value.trim(), contact: $('#contact').value.trim(),
-      how: $('#how').value, source: source()
+      how: $('#how').value, source: source(),
+      special: specialPrice() ? specialPrice().toLocaleString('ja-JP') + '円' : ''
     };
   }
   function summary(d) {
     var L = [];
     var add = function (k, v) { if (v) L.push('【' + k + '】' + v); };
     add('レッスンの種類', d.kind); add('希望の形式', d.way); add('対面の場所の希望', d.area); add('希望の日にちと時間', d.slot);
+    if (d.special) add('料金', '水・金の特別料金 ' + d.special);
     add('ボイトレの経験', d.exp); add('呼ばれたい名前', d.name); add('連絡先', d.contact);
     add('知った場所', d.how); add('流入元', d.source);
     return L.join('\n');
@@ -587,7 +621,9 @@
   // 選んだ日時が、送信の直前に埋まっていたとき
   function slotTakenFlow(fromServer) {
     resetBtn();
-    var msg = '選んだ日時に、ちょうど別の予定が入りました。お手数ですが、別の日時を選び直してください。';
+    var msg = (selStart && !dayBookable(selStart))
+      ? '水・金のレッスンの受付時間（前日22時〜当日朝5時）を過ぎました。お手数ですが、別の日時を選び直してください。'
+      : '選んだ日時に、ちょうど別の予定が入りました。お手数ですが、別の日時を選び直してください。';
     var show = function () {
       if (selStart && !canStart(selStart, BUSY, lenMin(), val('way'))) revalidatePick(msg);
       else { selStart = null; $('#slotLost').textContent = msg; $('#slotLost').hidden = false; revalidatePick(); }
@@ -603,6 +639,8 @@
     ev.preventDefault();
     $('#sendErr').hidden = true;
     if ($('#hp').value) return;
+    // 選んだ日時が、ページを開いたあとに受付できなくなっていたら（水・金の受付終了など）選び直してもらう
+    if (!$('#slotTbd').checked && selStart && !canStart(selStart, BUSY, lenMin(), val('way'))) { slotTakenFlow(); return; }
     if (!validate()) return;
     var d = collect();
     track('consult_submit', { kind: d.kind, way: d.way });
