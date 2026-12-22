@@ -255,7 +255,7 @@
 
 <header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="https://rhovoicestudy.com/">RHOボイトレ <span class="brand-tag">リズムキープチャレンジ</span></a>
+    <a class="brand" href="../">RHOボイトレ <span class="brand-tag">リズムキープチャレンジ</span></a>
   </div>
 </header>
 
@@ -368,8 +368,8 @@
 
       <div class="cta-box">
         <p>リズムキープ力は、歌のノリや安定感に直結します。<br>自分の声そのものも気になったら、無料のボイス診断もどうぞ。</p>
-        <a class="btn data" href="https://rhovoicestudy.com/voice-check/">✨ 無料のボイス診断を受けてみる</a>
-        <a class="secondary-link" href="https://rhovoicestudy.com/voice-type-check/">ボイスタイプ診断もやってみる →</a>
+        <a class="btn data" href="../voice-check/">✨ 無料のボイス診断を受けてみる</a>
+        <a class="secondary-link" href="../voice-type-check/">ボイスタイプ診断もやってみる →</a>
       </div>
       <a class="replay-link" id="btnReplay">もう一度チャレンジする</a>
     </section>
@@ -938,7 +938,7 @@
   }
 
   // ---------- シェア ----------
-  var PAGE_URL = 'https://rhovoicestudy.com/rhythm_check/';
+  var PAGE_URL = location.origin + location.pathname;
   var shareText = '';
 
   function setupShare(fracText, avgAbsMs, comment){
