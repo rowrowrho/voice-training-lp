@@ -31,7 +31,7 @@
   var PAY_AFTER_SUBMIT = true;
 
   // 送信完了画面の「お支払いページへ」ボタンの行き先(決済は録音ページとは別のページ)
-  var PAYMENT_PAGE_URL = "https://rowrowrho.github.io/voice-training-lp/carte-payment/";
+  var PAYMENT_PAGE_URL = "https://rhovoicestudy.com/carte-payment/";
 
   // PayPayで支払ってもらう場合のリンク(今は使っていない・念のため残す)
   var PAYPAY_LINK_URL = "https://qr.paypay.ne.jp/p2p01_Kv2kVtv9vaJ7cNSB";
